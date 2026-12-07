@@ -324,18 +324,25 @@ var FREQD={1:'전신 운동 1가지',2:'전신 A·B 번갈아',3:'전신 A·B �
 function freqSeg(act,cur){return '<div class="seg freq" role="group" aria-label="주 몇 회">'+[1,2,3,4,5,6,7].map(function(v){return '<button data-act="'+act+'" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+v+'회</button>'}).join('')+'</div><p class="small muted" style="margin-top:6px">주 '+cur+'회 · '+FREQD[cur]+(cur>=5?'<br><span style="color:var(--warn)">초보자는 주 3~4회를 추천해요. 쉬는 날에 근육이 자라요.</span>':'')+'</p>'}
 // 같은 부위 운동이 연달아 나오지 않게 순서를 섞는다. 큰 부위부터, 코어는 가능하면 마지막에
 function spreadParts(items){
-  var rest=items.slice(),out=[],prev=null;
-  var pt=function(x){return LIB[x.id]?LIB[x.id].part:''};
-  var clash=function(a,b){if(!a||!b)return false;var A=LIB[a.id],B=LIB[b.id];if(!A||!B)return false;return A.part===B.part||A.rec===B.rec||(A.m&&B.m&&A.m[0]&&A.m[0]===B.m[0])};
-  while(rest.length){
-    var cnt={};rest.forEach(function(x){cnt[pt(x)]=(cnt[pt(x)]||0)+1});
-    var nonCore=rest.some(function(x){return pt(x)!=='코어'&&!clash(prev,x)});
-    var best=-1,bc=-1;
-    rest.forEach(function(x,i){if(clash(prev,x)||(nonCore&&pt(x)==='코어'))return;if(cnt[pt(x)]>bc){best=i;bc=cnt[pt(x)]}});
-    if(best<0)best=0;
-    var it=rest.splice(best,1)[0];out.push(it);prev=it;
+  var n=items.length;if(n<2)return items.slice();
+  var info=items.map(function(x,i){var e=LIB[x.id]||{},q=e.part||'';return {x:x,i:i,g:q==='하체'?'L':q==='코어'?'C':'U',part:q,rec:e.rec,m:e.m&&e.m[0]}});
+  var clash=function(a,b){return a.part===b.part||a.rec===b.rec||(a.m&&a.m===b.m)};
+  var pair=function(a,b){if(!a)return 0;var c=0;if(a.g===b.g)c+=10;if(clash(a,b))c+=3;return c};
+  var best=null,bc=1e9,order=[],used=[];
+  function place(k,cost){
+    if(cost>=bc)return;
+    if(k===n){best=order.slice();bc=cost;return}
+    for(var t=0;t<n;t++){
+      if(used[t])continue;var c=info[t],add=pair(order[k-1],c)+0.01*Math.abs(k-c.i);
+      if(c.g==='C')add+=(k===0?2:0)+0.2*(n-1-k);
+      used[t]=1;order[k]=c;place(k+1,cost+add);used[t]=0;order.length=k;
+    }
   }
-  return out;
+  if(n<=8){place(0,0);return best.map(function(c){return c.x})}
+  // 항목이 많으면 앞에서부터 그룹이 다른 것을 고른다
+  var rest=info.slice(),out=[];
+  while(rest.length){var prev=out[out.length-1],k=0;for(var t=0;t<rest.length;t++){if(!prev||pair(prev,rest[t])<pair(prev,rest[k])){k=t;if(!prev||pair(prev,rest[k])===0)break}}out.push(rest.splice(k,1)[0])}
+  return out.map(function(c){return c.x});
 }
 function generate(st){
   var keys=FREQK[st.freq]||['A','B'];
@@ -379,7 +386,7 @@ function ensureData(){
   D.memos=D.memos||{};D.weights=D.weights||{};if(!D.warmup)D.warmup={id:'',min:5};
   if(!D.stretch)D.stretch={start:true,end:true};
   if(!D.minset){D.minset=1;if(Array.isArray(D.prog))D.prog.forEach(function(d){d.items.forEach(function(i){if(i.sets<3)i.sets=3})})}
-  if(D.spread!==2){D.spread=2;if(Array.isArray(D.prog)&&!D.prog.some(function(x){return x.changed||x.items.some(function(i){return i.edited})}))D.prog.forEach(function(d){d.items=spreadParts(d.items)})}
+  if(D.spread!==3){D.spread=3;if(Array.isArray(D.prog)&&!D.prog.some(function(x){return x.changed||x.items.some(function(i){return i.edited})}))D.prog.forEach(function(d){d.items=spreadParts(d.items)})}
   if(!D.body||!Array.isArray(D.body.log))D.body={h:(D.body&&D.body.h)||null,log:[]};
   if(!D.chinSplit){
     if(D.gearOn.indexOf('lat_pd')>=0&&D.gearOn.indexOf('chin_ast')<0)D.gearOn.push('chin_ast');
@@ -509,10 +516,36 @@ function planFor(k){var o=S.time;S.time=k;var p=plan();S.time=o;return p}
 
 // ===== 소리·음성·진동 =====
 var actx=null,wake=null;
-function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.25)}catch(e){}}
+// 소리: 미디어 볼륨 채널로 나가도록 무음 오디오를 깔아 두고(iOS 무음 스위치·볼륨 문제), 효과음은 크게, 목소리는 최대 음량으로
+var actx=null,keepEl=null;
+function audioInit(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    if(!keepEl){
+      var n=8000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=function(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+      w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+      keepEl=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));keepEl.loop=true;keepEl.volume=1;
+    }
+    var pr=keepEl.play();if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
+}
+function tone(f,t0,d,g){var o=actx.createOscillator(),gn=actx.createGain();o.type='square';o.frequency.value=f;gn.gain.setValueAtTime(0,actx.currentTime+t0);gn.gain.linearRampToValueAtTime(g,actx.currentTime+t0+.01);gn.gain.setValueAtTime(g,actx.currentTime+t0+d-.03);gn.gain.linearRampToValueAtTime(0,actx.currentTime+t0+d);o.connect(gn);gn.connect(actx.destination);o.start(actx.currentTime+t0);o.stop(actx.currentTime+t0+d+.02)}
+function beep(){try{audioInit();tone(1046,0,.16,.5);tone(1568,.2,.28,.5)}catch(e){}}
 function buzz(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function voiceBtn(){return '<button class="pill" data-act="voice" aria-pressed="'+S.voice+'" aria-label="음성 안내 '+(S.voice?'끄기':'켜기')+'" style="padding:8px 10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(S.voice?'<path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>':'<path d="M17 9l5 6M22 9l-5 6"/>')+'</svg>'+'</button>'}
-function say(t){if(!S.voice)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
+var koVoice=null;
+function pickVoice(){try{var vs=speechSynthesis.getVoices().filter(function(x){return /^ko/i.test(x.lang)});if(!vs.length)return null;var pref=vs.filter(function(x){return /enhanced|premium|google|yuna|sun-hi/i.test(x.name)});return (pref[0]||vs[0])}catch(e){return null}}
+function say(t){
+  if(!S.voice)return;
+  try{
+    var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.volume=1;u.rate=1;u.pitch=1;
+    koVoice=koVoice||pickVoice();if(koVoice)u.voice=koVoice;
+    var busy=speechSynthesis.speaking||speechSynthesis.pending;
+    if(busy){speechSynthesis.cancel();setTimeout(function(){speechSynthesis.speak(u)},80)}else speechSynthesis.speak(u);
+  }catch(e){}
+}
+try{speechSynthesis.onvoiceschanged=function(){koVoice=pickVoice()}}catch(e){}
 function keepAwake(on){try{if(on&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wake=l}).catch(function(){})}else if(!on&&wake){wake.release();wake=null}}catch(e){}}
 
 var I={
@@ -1038,8 +1071,8 @@ function vPreview(){
   if(!adapting())h+='<div class="seg" role="group" aria-label="운동 시간">'+[['short','짧게'],['normal','보통'],['long','길게']].map(function(x){return '<button data-act="time" data-k="'+x[0]+'" aria-pressed="'+(S.time===x[0])+'">'+x[1]+'<small>약 '+minutes(planFor(x[0]))+'분</small></button>'}).join('')+'</div>';
   var wsel=warmSel(),dayI=D.nextDay%D.prog.length;
   h+='<div class="card grow scroll">'+undoBar(dayI)+'<div class="list">';
-  h+='<div class="irow"><button class="item" data-act="warm"><span class="thumb">'+machSvg(wsel?machFor(cardioSet(wsel).e):'mat','')+'</span><span><span class="nm">워밍업 유산소</span> <span class="tg'+(wsel?' on':'')+'">'+(wsel?wsel.n+' '+wsel.min+'분':'안 함')+'</span></span></button></div>';
   h+=strRow('start');
+  h+='<div class="irow"><button class="item" data-act="warm"><span class="thumb">'+machSvg(wsel?machFor(cardioSet(wsel).e):'mat','')+'</span><span><span class="nm">워밍업 유산소</span> <span class="tg'+(wsel?' on':'')+'">'+(wsel?wsel.n+' '+wsel.min+'분':'안 함')+'</span></span></button></div>';
   p.forEach(function(x,i){var meta=x.n?x.n+'세트 · '+fmtSet(x.e,x.w,x.e.reps[1]):'오늘은 제외';
     h+=exRow(dayI,i,'<button class="item big" data-act="exinfo" data-id="'+x.id+'"><span class="bthumb">'+sceneSvg(x.id,0)+'</span><span><span class="nm">'+x.e.n+'</span><br><span class="meta num">'+meta+'</span>'+(x.note?'<br><span class="note">'+x.note+'</span>':'')+'</span></button>',x.e.n)});
   h+=strRow('end');
@@ -1050,8 +1083,8 @@ function vPreview(){
 // ===== 장면: 운동 중 =====
 function startWorkout(){
   var sets=[];
-  var ws=warmSel();if(ws)sets.push(cardioSet(ws));
   if(strOn('start'))stretchSets('start').forEach(function(x){sets.push(x)});
+  var ws=warmSel();if(ws)sets.push(cardioSet(ws));
   plan().forEach(function(x){if(!x.n)return;x.warm.forEach(function(w,j){sets.push({id:x.id,e:x.e,kind:'warm',no:j+1,w:w,reps:10})});for(var s=1;s<=x.n;s++)sets.push({id:x.id,e:x.e,kind:'main',no:s,w:x.w,reps:x.e.reps[1],first:x.first,hurt:x.hurt})});
   if(strOn('end'))stretchSets('end').forEach(function(x){sets.push(x)});
   S.wEdit={};S.active=false;S.paused=false;S.wToast={};S.pct=intensity();S.planSec=Math.max(600,minutes(plan())*60);S.sets=sets;S.cur=0;S.start=Date.now();S.setStart=Date.now();S.screen='work';S.askFeel=false;keepAwake(true);announce();render();
@@ -1090,9 +1123,9 @@ function setTime(){
 function countTick(){
   var c=curSet();if(!c||!S.active||S.askFeel||S.paused)return;
   var el=(nowT()-S.setStart)/1000;
-  if(c.e.sec){var rem=c.reps-el;if(!S.s10&&c.reps>=20&&rem<=10&&rem>0){S.s10=true;say('10초 남았어요')}if(!S.send&&rem<=0){S.send=true;say('끝')}return}
+  if(c.e.sec){var rem=c.reps-el;if(!S.s10&&c.reps>=20&&rem<=10&&rem>0){S.s10=true;say('10초 남았어요')}if(!S.send&&rem<=0){S.send=true;say('끝');if(S.voice)beep()}return}
   var k=el<CD0?0:Math.floor((el-CD0)/TEMPO)+1;if(k>c.reps)k=c.reps;
-  if(k>S.cnt){S.cnt=k;say(koNum(k)+(k===c.reps?', 끝':''))}
+  if(k>S.cnt){S.cnt=k;say(koNum(k)+(k===c.reps?', 끝':''));if(k===c.reps&&S.voice)setTimeout(beep,900)}
 }
 function elapsed(){var s=Math.floor((nowT()-S.start)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function pauseBtn(){return '<button class="pill" data-act="pause" aria-pressed="'+S.paused+'">'+(S.paused?'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>이어하기':'<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>일시정지')+'</button>'}
@@ -1250,7 +1283,7 @@ function vMe(){
   h+='<button class="mrow" data-act="places"><span><span class="nm">운동 장소</span><br><span class="meta">'+esc(curPlace().name)+(D.places.length>1?' 외 '+(D.places.length-1)+'곳':' · 집이나 다른 헬스장도 따로 저장해요')+'</span></span><span class="chev">›</span></button>';
   h+='<button class="mrow" data-act="go" data-s="gear"><span><span class="nm">'+esc(curPlace().name)+' 기구</span><br><span class="meta">'+D.gearOn.length+'개 사용 · 내 기구 '+D.extraGear.filter(function(g){return !g.gone}).length+'개 · 세팅 메모 '+Object.keys(D.memos).length+'개</span></span><span class="chev">›</span></button>';
   h+='<button class="mrow" data-act="data"><span><span class="nm">내 데이터 · 백업</span><br><span class="meta">운동 '+D.history.length+'회 기록 · 이 폰 안에만 저장돼요</span></span><span class="chev">›</span></button>';
-  return h+'</div><p class="small faint" style="margin-top:auto;text-align:center">짐코치 테스트 버전 0.5.0</p></div>';
+  return h+'</div><p class="small faint" style="margin-top:auto;text-align:center">짐코치 테스트 버전 0.6.0</p></div>';
 }
 function sheetBody(){
   var b=S.bd,ex=bodyOn(b.d);
@@ -1458,6 +1491,7 @@ function editItem(i){var it=D.prog[S.pday].items[i];it.edited=true;return it}
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 })();
 document.addEventListener('click',function(ev){
+  if(S.voice)audioInit();
   var t=ev.target.closest('[data-act]');if(!t||t.disabled)return;
   var a=t.dataset.act,i=t.dataset.i==null||t.dataset.i===''?null:+t.dataset.i;
   if(a==='scrim'){if(ev.target===t)closeSheet();return}
@@ -1492,7 +1526,7 @@ document.addEventListener('click',function(ev){
   else if(a==='sapply'){D.settings=S.draft;D.prog=generate(D.settings);dropOtherProgs();D.nextDay=0;S.pday=0;S.time=D.settings.minutes<=30?'short':D.settings.minutes>=60?'long':'normal';save();closeSheet();render();toast('새 기준으로 다시 추천했어요')}
   else if(a==='voice'){
     if(!('speechSynthesis' in window)){S.voice=false;render();toast('이 브라우저에서는 음성 안내를 쓸 수 없어요');return}
-    S.voice=!S.voice;D.voice=S.voice;save();render();
+    S.voice=!S.voice;D.voice=S.voice;save();render();if(S.voice){audioInit();beep()}
     if(S.voice){say('음성 안내를 켰어요. 운동과 무게를 읽고, 횟수를 세어 드릴게요.');var vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
       toast(vs.length&&!vs.some(function(x){return /^ko/i.test(x.lang)})?'이 폰에 한국어 음성이 없어서 안내가 안 들릴 수 있어요':'음성 안내를 켰어요 · 안 들리면 폰 음량을 확인하세요');
       if(S.screen==='work'&&!S.active)setTimeout(announce,3500)}
