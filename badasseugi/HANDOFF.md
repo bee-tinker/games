@@ -25,6 +25,7 @@
 
 1. `badasseugi/app/index.html`을 고친다.
 2. **버전 올리기:** `badasseugi/app/sw.js`의 `var CACHE='badasseugi-v1.1.0';` 숫자를 올린다(예: v1.0.1).
+   - 첫 화면에 보이는 버전은 `index.html`의 `APP_VER`이다. `sw.js` 버전과 같이 올린다.
 3. 작업 브랜치에 커밋·푸시 → `main`으로 PR을 만들고, **사용자에게 무엇이 바뀌는지 알리고 확인받은 뒤** 합친다(공개 저장소).
 4. Pages가 약 1분 뒤 배포한다. `curl -s https://bee-tinker.github.io/games/badasseugi/app/sw.js | grep badasseugi-v`로 새 버전을 확인한다.
 5. 화면(HTML)은 인터넷 우선이라 폰에서 앱을 다시 열면 새 버전이 바로 보인다.

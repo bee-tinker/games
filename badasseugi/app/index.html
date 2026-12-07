@@ -216,6 +216,7 @@ button{font-family:inherit;color:inherit}
 <div class="bubble">같이 받아쓰기 하자!</div>
 <div class="mascot xl" id="bear-home"></div>
 <h1>곰돌이 받아쓰기</h1>
+<p class="ver" id="ver" style="margin:2px 0 0;font:400 16px var(--display);color:var(--muted);text-align:center"></p>
 </div>
 <button class="ghost" id="guide-tg" type="button"></button>
 <button class="big go" id="go-start" type="button" style="width:100%">시작하기</button>
@@ -441,7 +442,8 @@ return ['속도 '+S.speed+'단계',S.repeat+'번 읽기','쓰는 시간 '+S.gap+
 .map(t=>'<span class="chip">'+t+'</span>').join('');
 }
 $('#go-start').onclick=()=>go('s-source');
-function paintGuideBtn(){$('#guide-tg').textContent=S.guide?'🔊 안내 소리 켜짐 (끄기)':'🔇 안내 소리 꺼짐 (켜기)';}
+const APP_VER='1.1.0';
+function paintGuideBtn(){$('#ver').textContent='버전 '+APP_VER;$('#guide-tg').textContent=S.guide?'🔊 안내 소리 켜짐 (끄기)':'🔇 안내 소리 꺼짐 (켜기)';}
 $('#guide-tg').onclick=()=>{S.guide=!S.guide;save();paintGuideBtn();cancelSpeech();if(S.guide)guide('안내 소리를 켰어요.');};
 $('#opt-type').onclick=()=>{problems=[];$('#ta').value='';go('s-edit');$('#ta').focus();};
 $('#opt-last').onclick=()=>{problems=lastProblems.slice();$('#ta').value=problems.map((t,i)=>(i+1)+'. '+t).join('\n');go('s-edit');};
