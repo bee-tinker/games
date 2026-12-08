@@ -1,6 +1,6 @@
 {
-  "name": "곰돌이 받아쓰기",
-  "short_name": "받아쓰기",
+  "name": "초등 받아쓰기",
+  "short_name": "초등 받아쓰기",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

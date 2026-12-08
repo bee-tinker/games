@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `/` (`index.html`) | 피젯 게임 | https://bee-tinker.github.io/games/ | — |
 | `pt/app/` | 짐코치 (헬스 PT 웹앱) | https://bee-tinker.github.io/games/pt/app/ | `pt/HANDOFF.md` |
-| `badasseugi/app/` | 곰돌이 받아쓰기 (받아쓰기 웹앱) | https://bee-tinker.github.io/games/badasseugi/app/ | `badasseugi/HANDOFF.md` |
+| `badasseugi/app/` | 초등 받아쓰기 (받아쓰기 웹앱) | https://bee-tinker.github.io/games/badasseugi/app/ | `badasseugi/HANDOFF.md` |
 
 ## 공통 규칙
 
