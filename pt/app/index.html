@@ -109,9 +109,11 @@ h3{font-size:15px;margin:0;font-weight:600}
 .undo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .thumb{width:40px;height:40px;border-radius:10px;background:#0b0c0e;display:grid;place-items:center;overflow:hidden;padding:3px}
 .thumb svg{width:100%;height:100%}
+.restimg{flex:1 1 0;min-height:80px;position:relative;background:#0b0c0e;border-radius:12px;overflow:hidden}.restimg svg{position:absolute;inset:0;width:100%;height:100%}
 .bthumb{width:100px;aspect-ratio:8/7;border-radius:12px;background:#0b0c0e;overflow:hidden;display:block}.bthumb svg{width:100%;height:100%;display:block}
 .item.big{grid-template-columns:100px 1fr;gap:10px}
 .grip{width:24px}
+.gparts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gparts.two{grid-template-columns:1fr 1fr}.gparts button{background:var(--surface-2);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}.gparts button b{font-size:15px}.gparts button small{font-size:11px;color:var(--muted)}.gparts button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .tg{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}.tg.on{background:var(--accent-soft);color:var(--accent)}
 .nm{font-weight:600;font-size:15px}
 .meta{font-size:12.5px;color:var(--muted)}
@@ -766,9 +768,7 @@ SCN.tbar=(function(old){return function(t){var s=old(t),ey=lp(80,60,t);s.f=funct
 SCN.s_armc=function(t,ph){ph=ph||0;var a=45+90*Math.sin(ph*2*Math.PI);return {b:floorG(),p:{hip:[80,68],t:-90,ua:a,fa:a,fua:a,ffa:a,foot:[82,128]}}};
 SCN.s_legsw=function(t,ph){ph=ph||0;var sw=Math.sin(ph*2*Math.PI);return {b:floorG(),p:{hip:[80,68],t:-90,ua:-20,fa:-20,fua:-160,ffa:-160,foot:[84+sw*22,126-Math.abs(sw)*10],ff:[78,128]}}};
 SCN.s_sq=function(t){return SCN.bw_squat(t)};
-SCN.s_quad=function(t){return {b:floorG(),p:{hip:[80,68],t:-90,fb:-1,hand:[60,92],hb:-1,foot:[60,92],ff:[84,128],fh:[96,56]}}};
 SCN.s_chest=function(t){return {b:floorG(),p:{hip:[80,68],t:-96,ua:140,fa:150,fua:140,ffa:150,foot:[82,128]}}};
-SCN.s_ham=function(t){return {b:matG(),p:{hip:[62,118],t:-35,hand:[116,112],foot:[122,118],fb:-1}}};
 // 데드버그: 팔다리를 번갈아. 한 사이클(ph 0~1)에 왼쪽 → 오른쪽 한 번씩. 마주 보는 팔과 다리가 같이 뻗는다
 SCN.deadbug=function(t,ph){
   ph=ph||0;
@@ -789,13 +789,11 @@ var GMETA={
 };
 GMETA.g_walk={n:'제자리 걷기',m:['quads','calves'],gear:'',tips:['가볍게 숨이 약간 차오를 정도로','무릎을 너무 높이 들지 않아도 돼요','어깨 힘 빼고 팔을 자연스럽게 흔들기']};
 Object.keys(GMETA).forEach(function(k){GMETA[k].id=k});
-var STR_START=[['s_armc',20],['s_legsw',20],['s_sq',20]],STR_END=[['s_quad',30],['s_chest',30],['s_ham',30]];
+var STR_START=[['s_armc',20],['s_legsw',20],['s_sq',20]],STR_END=[['s_chest',30]];
 GMETA.s_armc={n:'팔 크게 돌리기',m:['delts'],gear:'',tips:['어깨를 중심으로 크게 원을 그리기','앞으로 반, 뒤로 반','목과 어깨 힘은 빼기']};
 GMETA.s_legsw={n:'다리 앞뒤로 흔들기',m:['hams','quads'],gear:'',tips:['한 발로 서서 다리를 앞뒤로 가볍게','반동은 작게 시작해서 점점 크게','양쪽 번갈아 해요']};
 GMETA.s_sq={n:'가볍게 앉았다 일어나기',m:['quads','glutes'],gear:'',tips:['발은 어깨너비','무릎이 발끝 방향을 보게','깊이 앉지 않아도 돼요']};
-GMETA.s_quad={n:'허벅지 앞 늘리기',m:['quads'],gear:'',tips:['한 발로 서서 반대 발을 엉덩이 쪽으로','무릎을 모으고 허리는 곧게','20초씩 양쪽 번갈아도 좋아요']};
 GMETA.s_chest={n:'가슴 열기',m:['chest','delts'],gear:'',tips:['등 뒤에서 두 손을 맞잡기','팔을 뒤로 천천히 들어올리기','어깨는 내리고 가슴을 펴기']};
-GMETA.s_ham={n:'허벅지 뒤 늘리기',m:['hams'],gear:'',tips:['앉아서 한쪽 다리를 곧게 뻗기','등을 펴고 상체를 앞으로 기울이기','무릎 뒤가 당기는 정도까지만']};
 function strOn(k){return !D.stretch||D.stretch[k]!==false}
 function strMin(k){var a=k==='start'?STR_START:STR_END;return Math.round(a.reduce(function(t,x){return t+x[1]},0)/60*10)/10}
 function stretchSets(k){
@@ -1163,10 +1161,11 @@ function restLeft(){return Math.max(0,Math.ceil((S.restEnd-nowT())/1000))}
 function fmtRest(){var s=restLeft();return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function vRest(){
   var n=curSet(),pv=S.sets[S.cur-1],left=restLeft();
-  var h='<div class="scene" style="gap:10px"><div class="top"><span class="eyebrow" style="color:var(--info)">휴식</span><span class="row" style="gap:6px">'+pauseBtn()+voiceBtn()+'</span></div>'+pausedBanner();
-  h+='<div class="grow" style="display:flex;flex-direction:column;justify-content:center;gap:12px"><div class="ring" style="width:min(168px,44vw)"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="var(--info)" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="'+(552.9*(1-left/S.restTotal)).toFixed(1)+'"/></svg><div class="t"><span class="v" id="rt" style="color:var(--info);font-size:46px">'+fmtRest()+'</span><span class="small muted" style="font-size:12px">숨 고르기</span></div></div>';
-  h+='<div class="btns"><button class="btn sec sm" data-act="rest" data-d="-30">−30초</button><button class="btn sec sm" data-act="rest" data-d="30">+30초</button></div>';
-  if(n)h+='<div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="row" style="gap:12px">'+thumb(n.e)+'<div><div class="small muted">다음 · '+(n.phase?phaseLabel(n):n.kind==='warm'?'워밍업 '+n.no:n.no+'세트')+(n.phase?'':' · 무게·횟수를 미리 맞춰요')+'</div><div class="nm">'+n.e.n+'</div></div></div><div class="compact">'+dialHtml(n)+'</div></div>';
+  var h='<div class="scene" style="gap:8px"><div class="top"><span class="eyebrow" style="color:var(--info)">휴식</span><span class="row" style="gap:6px">'+pauseBtn()+voiceBtn()+'</span></div>'+pausedBanner();
+  h+='<div class="grow" style="display:flex;flex-direction:column;gap:10px;min-height:0">';
+  h+='<div class="row" style="justify-content:center;gap:16px"><div class="ring" style="width:min(96px,26vw)"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="var(--info)" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="'+(552.9*(1-left/S.restTotal)).toFixed(1)+'"/></svg><div class="t"><span class="v" id="rt" style="color:var(--info);font-size:28px">'+fmtRest()+'</span><span class="small muted" style="font-size:11px">숨 고르기</span></div></div>';
+  h+='<div class="btns" style="flex-direction:column;gap:8px;width:120px"><button class="btn sec sm" data-act="rest" data-d="-30">−30초</button><button class="btn sec sm" data-act="rest" data-d="30">+30초</button></div></div>';
+  if(n)h+='<div class="card" style="display:flex;flex-direction:column;gap:6px;padding:10px;flex:1 1 0;min-height:0"><div class="row between"><div class="nm">'+n.e.n+'</div><div class="small muted">다음 · '+(n.phase?phaseLabel(n):n.kind==='warm'?'워밍업 '+n.no:n.no+'세트')+'</div></div><div class="restimg">'+sceneSvg(n.id,0)+'</div>'+(n.phase?'':'<div class="compact">'+dialHtml(n)+'</div>')+'</div>';
   if(pv&&pv.e.gear)h+='<label class="memo" style="flex-direction:column;gap:4px"><b>세팅 메모 · '+esc(pv.e.n)+'</b><input class="field" style="padding:8px 10px" data-rmemo="'+pv.e.gear+'" maxlength="80" placeholder="예: 의자 4번, 등받이 2칸" value="'+esc(D.memos[pv.e.gear]||'')+'"></label>';
   return h+'</div><div class="bottom"><button class="btn pri" data-act="skip">휴식 끝내기</button></div></div>';
 }
@@ -1283,7 +1282,7 @@ function vMe(){
   h+='<button class="mrow" data-act="places"><span><span class="nm">운동 장소</span><br><span class="meta">'+esc(curPlace().name)+(D.places.length>1?' 외 '+(D.places.length-1)+'곳':' · 집이나 다른 헬스장도 따로 저장해요')+'</span></span><span class="chev">›</span></button>';
   h+='<button class="mrow" data-act="go" data-s="gear"><span><span class="nm">'+esc(curPlace().name)+' 기구</span><br><span class="meta">'+D.gearOn.length+'개 사용 · 내 기구 '+D.extraGear.filter(function(g){return !g.gone}).length+'개 · 세팅 메모 '+Object.keys(D.memos).length+'개</span></span><span class="chev">›</span></button>';
   h+='<button class="mrow" data-act="data"><span><span class="nm">내 데이터 · 백업</span><br><span class="meta">운동 '+D.history.length+'회 기록 · 이 폰 안에만 저장돼요</span></span><span class="chev">›</span></button>';
-  return h+'</div><p class="small faint" style="margin-top:auto;text-align:center">짐코치 테스트 버전 0.6.0</p></div>';
+  return h+'</div><p class="small faint" style="margin-top:auto;text-align:center">짐코치 테스트 버전 0.7.0</p></div>';
 }
 function sheetBody(){
   var b=S.bd,ex=bodyOn(b.d);
@@ -1408,19 +1407,53 @@ function sheetSettings(){
   h+='<div><h3 style="margin-bottom:6px">아프거나 조심할 부위</h3><div class="chips">'+CAUTIONS.concat(['기타']).map(function(c){return '<button data-act="scau" data-v="'+c+'" aria-pressed="'+(c==='기타'?!!st.etcOn:st.caution.indexOf(c)>=0)+'">'+c+'</button>'}).join('')+'</div>'+(st.etcOn?etcField('draft',st):'')+'</div>';
   return h+'<button class="btn pri" data-act="sapply">새로 추천받기</button><button class="btn ghost" data-act="close">취소</button>';
 }
+var GPRESETS=[['해머 스트렝스 프레스','가슴',1],['케이블 크로스오버','가슴',1],['시티드 로우 머신','등',1],['핵 스쿼트 머신','하체',1],['힙 어브덕션 머신','하체',1],['카프 레이즈 머신','하체',1],['사이드 레터럴 머신','어깨',1],['트라이셉스 딥 머신','팔',1],['복근 크런치 머신','코어',1],['바벨 · 이지바','팔',1],['케틀벨','하체',1],['철봉 · 딥 바','등',0],['복근 롤러','코어',0]];
+var GPART_HELP={'하체':'허벅지·엉덩이·종아리','가슴':'가슴 · 팔 밀기','등':'등 · 팔 당기기','어깨':'어깨 · 팔 들기','팔':'이두·삼두','코어':'배 · 허리'};
+var GGUESS=[['코어',/크런치|싯업|플랭크|복근|코어|롤러|트위스트|레그레이즈/],['하체',/레그|스쿼트|런지|힙|카프|종아리|햄|허벅|글루트|엉덩|핵|스텝/],['가슴',/체스트|가슴|펙|플라이|벤치|푸시업|크로스오버/],['등',/풀다운|로우|친업|풀업|랫|등|철봉|데드|티바/],['어깨',/숄더|어깨|레터럴|리어|밀리터리/],['팔',/컬|이두|삼두|트라이|푸시다운|킥백|암|딥|바벨/]];
+function guessGear(nm){
+  var t=nm.replace(/\s/g,''),part=null,kg=true;
+  for(var i=0;i<GGUESS.length;i++)if(GGUESS[i][1].test(t)){part=GGUESS[i][0];break}
+  if(/철봉|롤러|푸시업|플랭크|맨몸|밴드|싯업|딥바|딥$/.test(t)&&!/머신/.test(t))kg=false;
+  return {part:part,kg:kg};
+}
+function gearHints(g){
+  var t=g.nm.replace(/\s/g,''),h='';
+  if(t.length<2)return '';
+  var hit=GEAR.filter(function(x){var n=x.n.replace(/\s/g,'');return n.indexOf(t)>=0||t.indexOf(n.split('(')[0])>=0&&n.split('(')[0].length>=3}).slice(0,3);
+  hit.forEach(function(x){var on=D.gearOn.indexOf(x.id)>=0;h+='<div class="notice undo"><span>'+(on?'<b>'+esc(x.n)+'</b>은(는) 이미 목록에 켜져 있어요':'<b>'+esc(x.n)+'</b>이(가) 목록에 있어요')+'</span>'+(on?'':'<button class="pill" data-act="gon" data-g="'+x.id+'">목록에서 켜기</button>')+'</div>'});
+  return h;
+}
+function gearSecs(){
+  var g=S.newGear,h='';
+  h+=gearHints(g);
+  if(g.nm.trim().length<1)return h;
+  h+='<div><h3 style="margin-bottom:6px">② 어느 부위를 쓰는 기구예요?'+(g.auto&&g.auto.part&&g.part?' <span class="tg on">자동</span>':'')+'</h3><div class="gparts">'+CPARTS.map(function(k){return '<button data-act="gpart" data-v="'+k+'" aria-pressed="'+(g.part===k)+'"><b>'+k+'</b><small>'+GPART_HELP[k]+'</small></button>'}).join('')+'</div></div>';
+  if(g.part){
+    h+='<div><h3 style="margin-bottom:6px">③ 무게를 직접 정하나요?'+(g.auto&&g.auto.kg?' <span class="tg on">자동</span>':'')+'</h3><div class="gparts two"><button data-act="gkg" data-v="1" aria-pressed="'+g.kg+'"><b>네, 무게를 정해요</b><small>핀을 꽂거나 원판·덤벨을 골라요</small></button><button data-act="gkg" data-v="0" aria-pressed="'+(!g.kg)+'"><b>아니요, 몸으로 해요</b><small>철봉·롤러처럼 횟수만 세요</small></button></div></div>';
+  }
+  return h;
+}
 function sheetAddGear(){
   var g=S.newGear,off=GEAR.filter(function(x){return D.gearOn.indexOf(x.id)<0});
-  var h='<h2>기구 추가</h2><div class="seg" role="group" aria-label="추가 방법"><button data-act="gtab" data-v="custom" aria-pressed="'+(g.tab==='custom')+'">직접 추가<small>목록에 없는 기구</small></button><button data-act="gtab" data-v="list" aria-pressed="'+(g.tab==='list')+'">목록에서 켜기<small>'+off.length+'개 꺼져 있어요</small></button></div>';
+  var h='<h2>기구 추가</h2><div class="seg" role="group" aria-label="추가 방법"><button data-act="gtab" data-v="custom" aria-pressed="'+(g.tab==='custom')+'">새로 만들기<small>목록에 없는 기구</small></button><button data-act="gtab" data-v="list" aria-pressed="'+(g.tab==='list')+'">목록에서 켜기<small>'+off.length+'개 꺼져 있어요</small></button></div>';
   if(g.tab==='list'){
-    h+=off.length?'<div class="chips">'+off.map(function(x){return '<button data-act="gon" data-g="'+x.id+'">+ '+x.n+'</button>'}).join('')+'</div><p class="small faint">누르면 바로 켜지고, 직접 고치지 않은 프로그램에는 자동으로 들어가요.</p>':'<p class="small muted">목록에 있는 기구는 모두 켜져 있어요. 목록에 없는 기구는 "직접 추가"에서 넣어주세요.</p>';
+    h+=off.length?'<div class="chips">'+off.map(function(x){return '<button data-act="gon" data-g="'+x.id+'">+ '+x.n+'</button>'}).join('')+'</div><p class="small faint">누르면 바로 켜지고, 직접 고치지 않은 프로그램에는 자동으로 들어가요.</p>':'<p class="small muted">목록에 있는 기구는 모두 켜져 있어요. 목록에 없는 기구는 "새로 만들기"에서 넣어주세요.</p>';
     return h+'<button class="btn ghost" data-act="close">닫기</button>';
   }
-  h+='<input class="field" data-gname="1" maxlength="20" placeholder="기구 이름 (기구에 적힌 이름)" value="'+esc(g.nm)+'">';
-  h+='<div><h3 style="margin-bottom:6px">주로 쓰는 부위</h3><div class="chips">'+CPARTS.map(function(k){return '<button data-act="gpart" data-v="'+k+'" aria-pressed="'+(g.part===k)+'">'+k+'</button>'}).join('')+'</div></div>';
-  h+='<div><h3 style="margin-bottom:6px">무게를 바꾸나요?</h3><div class="chips"><button data-act="gkg" data-v="1" aria-pressed="'+(g.kg)+'">네, kg로 조절해요</button><button data-act="gkg" data-v="0" aria-pressed="'+(!g.kg)+'">아니요, 몸으로 해요</button></div>';
-  h+='<p class="small faint" style="margin-top:6px">'+(g.kg?'핀을 꽂거나 원판·덤벨로 무게를 정하는 기구예요. 기록을 보고 다음 무게를 정해드려요.':'철봉, 복근 롤러, 매트처럼 내 몸무게로 하는 운동이에요. 무게 없이 횟수만 기록해요.')+'</p></div>';
+  h+='<p class="small muted">기구에 적힌 이름을 적어 보세요. 부위와 무게는 이름을 보고 자동으로 골라 드려요.</p>';
+  h+='<div><h3 style="margin-bottom:6px">① 기구 이름</h3><input class="field" data-gname="1" maxlength="20" placeholder="예: 시티드 로우 머신" value="'+esc(g.nm)+'"></div>';
+  if(!g.nm.trim())h+='<div><h3 style="margin-bottom:6px" class="small muted">자주 있는 기구 · 누르면 바로 채워져요</h3><div class="chips">'+GPRESETS.map(function(x,i){return '<button data-act="gpreset" data-i="'+i+'">'+x[0]+'</button>'}).join('')+'</div></div>';
+  h+='<div id="gsecs" style="display:flex;flex-direction:column;gap:12px">'+gearSecs()+'</div>';
   h+='<p class="small" id="gmsg" style="color:var(--warn)">'+esc(g.err||'')+'</p>';
-  return h+'<button class="btn pri" id="gsave" data-act="savegear"'+(g.nm.trim()&&g.part?'':' disabled')+'>'+(g.nm.trim()&&g.part?'내 기구로 추가':'이름과 부위를 정해주세요')+'</button><button class="btn ghost" data-act="close">닫기</button>';
+  var rdy=g.nm.trim()&&g.part;
+  return h+'<button class="btn pri" id="gsave" data-act="savegear"'+(rdy?'':' disabled')+'>'+(rdy?'내 기구로 추가':'이름을 적어 주세요')+'</button><button class="btn ghost" data-act="close">닫기</button>';
+}
+function sheetGearDone(){
+  var d=S.gearDone,day=D.prog.filter(function(x){return x.items.some(function(i){return i.id==='x_'+d.id})})[0];
+  var h='<h2>추가했어요</h2><div class="card"><div class="nm">'+esc(d.nm)+'</div><div class="meta">'+d.part+' · '+(d.kg?'무게를 정하는 기구':'몸으로 하는 기구')+'</div></div>';
+  h+='<ul class="small muted" style="padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>프로그램의 <b>'+(day?day.name:'첫째 날')+'</b>에 넣었어요. 순서는 운동 목록에서 끌어서 바꿀 수 있어요.</li>'+(d.kg?'<li>처음엔 가벼운 무게로 시작해요. 운동 중 + − 로 맞추면 다음에도 그 무게예요.</li>':'<li>횟수만 기록해요.</li>')+'<li>잘못 추가했으면 "내 기구"에서 지울 수 있어요.</li></ul>';
+  h+=memoField(d.id);
+  return h+'<button class="btn pri" data-act="close">완료</button>';
 }
 function openSheet(html){var old=layer.querySelector('.sheet'),keepTop=old?old.scrollTop:0;layer.innerHTML='<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>'+html+'</div></div>';if(keepTop){var nw=layer.querySelector('.sheet');if(nw)nw.scrollTop=keepTop}}
 function closeSheet(){layer.innerHTML=''}
@@ -1563,18 +1596,19 @@ document.addEventListener('click',function(ev){
   else if(a==='rundo'){var u=S.undo;if(u){var ud=D.prog[u.day];ud.items.splice(Math.min(u.i,ud.items.length),0,u.it);S.undo=null;save();render()}}
   else if(a==='gearinfo'){S.delGear=null;openSheet(sheetGear(t.dataset.g))}
   else if(a==='savememo'){var inp=document.getElementById('f-memo'),gid=t.dataset.g,val=(inp&&inp.value||'').trim().slice(0,80);if(val)D.memos[gid]=val;else delete D.memos[gid];save();closeSheet();render();toast(val?'세팅 메모를 저장했어요':'메모를 지웠어요')}
-  else if(a==='addgear'){S.newGear={tab:'custom',nm:'',part:null,kg:true,err:''};openSheet(sheetAddGear())}
+  else if(a==='addgear'){S.newGear={tab:'custom',nm:'',part:null,kg:true,err:'',auto:{part:false,kg:false}};openSheet(sheetAddGear())}
+  else if(a==='gpreset'){var gp=GPRESETS[+t.dataset.i];S.newGear.nm=gp[0];S.newGear.part=gp[1];S.newGear.kg=!!gp[2];S.newGear.auto={part:true,kg:true};S.newGear.err='';openSheet(sheetAddGear())}
   else if(a==='gtab'){S.newGear.tab=t.dataset.v;openSheet(sheetAddGear())}
   else if(a==='gon'){var gx=t.dataset.g;if(D.gearOn.indexOf(gx)<0)D.gearOn.push(gx);var rf=refreshProg();save();openSheet(sheetAddGear());render();toast(GMAP[gx].n+'을(를) 켰어요'+(rf?' · 프로그램에 반영했어요':' · 직접 고친 프로그램은 그대로예요'))}
-  else if(a==='gpart'){S.newGear.part=t.dataset.v;S.newGear.err='';openSheet(sheetAddGear())}
-  else if(a==='gkg'){S.newGear.kg=t.dataset.v==='1';openSheet(sheetAddGear())}
+  else if(a==='gpart'){S.newGear.part=t.dataset.v;S.newGear.auto.part=false;S.newGear.err='';openSheet(sheetAddGear())}
+  else if(a==='gkg'){S.newGear.kg=t.dataset.v==='1';S.newGear.auto.kg=false;S.newGear.kgSet=true;openSheet(sheetAddGear())}
   else if(a==='savegear'){
     var ng=S.newGear,nm2=ng.nm.trim().replace(/\s+/g,' ');
     if(!nm2||!ng.part)return;
     var dup=GEAR.some(function(x){return x.n.replace(/\s/g,'')===nm2.replace(/\s/g,'')})||D.extraGear.some(function(x){return !x.gone&&x.nm.replace(/\s/g,'')===nm2.replace(/\s/g,'')});
     if(dup){ng.err='같은 이름의 기구가 이미 있어요. 목록에 있으면 위에서 켜주세요';openSheet(sheetAddGear());return}
     var cid='c'+Date.now().toString(36);
-    D.extraGear.push({id:cid,nm:nm2,part:ng.part,kg:!!ng.kg});D.gearOn.push(cid);regCustom();addCustomToProg('x_'+cid);save();closeSheet();S.gearCat='내 기구';render();toast(nm2+'을(를) 추가했어요 · 프로그램에도 넣었어요');
+    D.extraGear.push({id:cid,nm:nm2,part:ng.part,kg:!!ng.kg});D.gearOn.push(cid);regCustom();addCustomToProg('x_'+cid);save();S.gearCat='내 기구';S.gearDone={id:cid,nm:nm2,part:ng.part,kg:!!ng.kg};render();openSheet(sheetGearDone());
   }
   else if(a==='gdel'){S.delGear=t.dataset.g;openSheet(sheetGear(t.dataset.g))}
   else if(a==='gdelno'){S.delGear=null;openSheet(sheetGear(t.dataset.g))}
@@ -1640,7 +1674,15 @@ if(!inp.dataset||!inp.dataset.slot||!inp.files||!inp.files[0])return;
   if(inp.dataset.slot==='import'){var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result);if(!o||o.v!==1||!Array.isArray(o.history))throw 0;D=o;ensureData();regCustom();if(!Array.isArray(D.prog))D.prog=generate(D.settings);save();closeSheet();S.screen='home';S.tab='today';render();toast('백업을 불러왔어요 · 운동 '+D.history.length+'회')}catch(e){toast('짐코치 백업 파일이 아니에요')}};fr.readAsText(inp.files[0]);return}
   });
 document.addEventListener('input',function(ev){var el=ev.target;
-  if(el.dataset&&el.dataset.gname){S.newGear.nm=el.value;S.newGear.err='';var gb=document.getElementById('gsave');if(gb){var rdy=!!(S.newGear.nm.trim()&&S.newGear.part);gb.disabled=!rdy;gb.textContent=rdy?'내 기구로 추가':'이름과 부위를 정해주세요'}var gm=document.getElementById('gmsg');if(gm)gm.textContent='';return}
+  if(el.dataset&&el.dataset.gname){
+    var ng2=S.newGear,wasEmpty=!ng2.nm.trim();ng2.nm=el.value;ng2.err='';
+    var gs=guessGear(ng2.nm);
+    if(ng2.nm.trim()){if(ng2.auto.part||!ng2.part){if(gs.part){ng2.part=gs.part;ng2.auto.part=true}else if(ng2.auto.part){ng2.part=null}}if(ng2.auto.kg||ng2.kgSet!==true){ng2.kg=gs.kg;ng2.auto.kg=true}}
+    if(wasEmpty!==!ng2.nm.trim()){openSheet(sheetAddGear());var ni=layer.querySelector('[data-gname]');if(ni){ni.focus();try{ni.setSelectionRange(ni.value.length,ni.value.length)}catch(e){}}return}
+    var gx2=document.getElementById('gsecs');if(gx2)gx2.innerHTML=gearSecs();
+    var gb=document.getElementById('gsave');if(gb){var rdy=!!(ng2.nm.trim()&&ng2.part);gb.disabled=!rdy;gb.textContent=rdy?'내 기구로 추가':(ng2.nm.trim()?'부위를 골라 주세요':'이름을 적어 주세요')}
+    var gm=document.getElementById('gmsg');if(gm)gm.textContent='';return
+  }
   if(el.dataset&&(el.dataset.bw||el.dataset.bh)){if(el.dataset.bw)S.bd.kg=el.value;else S.bd.h=el.value;S.bd.err='';var bm=document.getElementById('bmi-box');if(bm)bm.innerHTML=bmiBox(parseNum(S.bd.kg),parseNum(S.bd.h));var bg=document.getElementById('bmsg');if(bg)bg.textContent='';return}
   if(el.dataset&&el.dataset.rmemo){var rg=el.dataset.rmemo,rv=el.value.trim().slice(0,80);if(rv)D.memos[rg]=rv;else delete D.memos[rg];save();return}
   if(el.dataset&&el.dataset.pname){S.np.name=el.value;S.np.touched=true;var pb=document.getElementById('npsave');if(pb)pb.disabled=!(S.np.gym&&S.np.name.trim());return}
