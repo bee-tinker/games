@@ -76,8 +76,8 @@ h3{font-size:15px;margin:0;font-weight:600}
 .day.today{background:var(--surface-2)} .day.today .m{background:var(--accent)} .day.done .m{background:var(--good)} .day.plan .m{background:var(--faint)}
 
 /* 인체도 */
-.bodies{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:stretch;justify-items:center}
-.bodies svg{height:100%;width:auto;max-width:100%;display:block}
+.bodies{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:6px;align-items:stretch;justify-items:center;min-height:0;overflow:hidden}
+.bodies svg{height:100%;width:auto;max-width:100%;min-height:0;display:block}
 .legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--muted)}
 .dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
 
@@ -116,6 +116,8 @@ h3{font-size:15px;margin:0;font-weight:600}
 .gcamrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcamrow .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .gshapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gshapes button{background:var(--surface-2);border-radius:12px;padding:5px;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;text-align:center}.gshapes .sv{display:block;aspect-ratio:8/7;background:#0b0c0e;border-radius:8px;overflow:hidden}.gshapes .sv svg{width:100%;height:100%;display:block}.gshapes small{font-size:11px;line-height:1.25;color:var(--fg)}.gshapes button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .gdone{aspect-ratio:8/7;max-height:200px;margin:0 auto;background:#0b0c0e;border-radius:12px;overflow:hidden}.gdone svg{width:100%;height:100%;display:block}
+.glinks{display:flex;gap:18px;margin-top:8px;white-space:nowrap}.glinks .link{white-space:nowrap;padding:0}.gnote{margin:6px 0 0}
+html{word-break:keep-all}
 .gphoto{width:100%;max-height:190px;object-fit:cover;border-radius:12px;display:block}
 .gparts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gparts.two{grid-template-columns:1fr 1fr}.gparts button{background:var(--surface-2);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}.gparts button b{font-size:15px}.gparts button small{font-size:11px;color:var(--muted)}.gparts button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .tg{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}.tg.on{background:var(--accent-soft);color:var(--accent)}
@@ -259,7 +261,7 @@ h3{font-size:15px;margin:0;font-weight:600}
 'use strict';
 // ===== 기구 목록 (첫 설정에서 헬스장 종류를 고르면 미리 켜짐) =====
 var GEAR=[
-  {id:'lp_pin',n:'레그프레스 (핀 머신)',cat:'하체'},{id:'lp_45',n:'45도 레그프레스',cat:'하체'},{id:'leg_ext',n:'레그 익스텐션',cat:'하체'},{id:'leg_curl',n:'레그 컬',cat:'하체'},{id:'adductor',n:'이너 타이',cat:'하체'},
+  {id:'lp_pin',n:'레그프레스 (핀 머신)',cat:'하체'},{id:'lp_45',n:'45도 레그프레스',cat:'하체'},{id:'leg_ext',n:'레그 익스텐션',cat:'하체'},{id:'leg_curl',n:'레그 컬',cat:'하체'},{id:'adductor',n:'이너 타이',cat:'하체'},{id:'hip_abd',n:'힙 어브덕션 (아웃 타이)',cat:'하체'},{id:'total_hip',n:'토탈 힙 (멀티 힙)',cat:'하체'},
   {id:'chest_press',n:'시티드 체스트 프레스',cat:'가슴'},{id:'incline',n:'인클라인 프레스',cat:'가슴'},{id:'pec_deck',n:'펙덱 플라이',cat:'가슴'},
   {id:'lat_pd',n:'랫풀다운',cat:'등'},{id:'chin_ast',n:'어시스트 친업',cat:'등'},{id:'cable',n:'케이블 머신',cat:'등'},{id:'tbar',n:'티바 로우',cat:'등'},
   {id:'sh_press',n:'숄더 프레스 머신',cat:'어깨·팔'},{id:'arm_curl',n:'암컬 머신',cat:'어깨·팔'},
@@ -277,6 +279,8 @@ var LIB = {
   leg_curl:{n:'레그 컬',part:'하체',rec:'햄스트링',gear:'leg_curl',step:5,reps:[10,12],cau:[],tips:['무릎과 회전축 맞추기','엉덩이가 들리지 않게','내릴 때 2초']},
   db_rdl:{n:'덤벨 루마니안 데드리프트',part:'하체',rec:'햄스트링',gear:'db',step:2,reps:[10,12],cau:['허리'],tips:['무릎은 살짝만 굽히기','엉덩이를 뒤로 밀며 숙이기','허리는 곧게']},
   adductor:{n:'이너 타이',part:'하체',rec:'엉덩이',gear:'adductor',step:5,reps:[12,15],cau:[],tips:['시작 각도는 편한 만큼만','모을 때 1초 조이기','천천히 벌리기']},
+  hip_abd:{n:'힙 어브덕션 (다리 벌리기)',part:'하체',rec:'엉덩이',gear:'hip_abd',step:5,reps:[12,15],cau:['고관절'],tips:['허리를 등받이에 붙이기','천천히 벌리고 1초 멈추기','반동 쓰지 않기']},
+  total_hip:{n:'토탈 힙 (서서 다리 움직이기)',part:'하체',rec:'엉덩이',gear:'total_hip',step:5,reps:[10,12],cau:['고관절','허리'],tips:['손잡이를 잡고 상체를 세우기','다리만 천천히 움직이기','허리를 젖히지 않기']},
   back_ext:{n:'백 익스텐션',part:'코어',rec:'엉덩이',gear:'back_ext',step:0,reps:[12,15],cau:['허리'],tips:['골반이 패드 끝에 오도록','몸이 일직선일 때까지만 올라오기','허리를 과하게 젖히지 않기']},
   glute_br:{n:'글루트 브릿지',part:'하체',rec:'엉덩이',gear:'body',step:0,reps:[12,15],cau:[],tips:['발뒤꿈치로 바닥 밀기','위에서 1초 조이기','허리 꺾지 않기']},
   chest_press:{n:'시티드 체스트 프레스',part:'가슴',rec:'가슴',gear:'chest_press',step:5,reps:[10,12],cau:['어깨'],tips:['손잡이가 가슴 중간 높이가 되게 의자 맞추기','어깨를 내리고 가슴 펴기','돌아올 때 무게를 내려놓지 않기']},
@@ -303,11 +307,11 @@ var LIB = {
 var EXTRA_CAU={pushup:['손목'],incline:['손목'],chest_press:['손목'],arm_curl:['팔꿈치','손목'],pushdown:['팔꿈치'],assist_chin:['팔꿈치'],sh_press:['목'],decline_crunch:['목'],superman:['목'],bw_squat:['발목'],goblet:['발목','손목'],lp_pin:['발목'],lp_45:['발목'],adductor:['고관절'],db_rdl:['고관절']};
 Object.keys(EXTRA_CAU).forEach(function(k){if(LIB[k])EXTRA_CAU[k].forEach(function(c){if(LIB[k].cau.indexOf(c)<0)LIB[k].cau.push(c)})});
 // 운동별로 쓰는 근육
-var MUS={lp_pin:['quads','glutes'],lp_45:['quads','glutes'],goblet:['quads','glutes'],leg_ext:['quads'],leg_curl:['hams','calves'],db_rdl:['hams','glutes','lowback'],adductor:['inner'],back_ext:['lowback','glutes','hams'],glute_br:['glutes','hams'],chest_press:['chest','triceps','delts'],incline:['chest','delts','triceps'],pec_deck:['chest','delts'],pushup:['chest','triceps'],lat_pd:['lats','biceps'],assist_chin:['lats','biceps'],cable_row:['lats','biceps','delts'],db_row:['lats','biceps'],tbar:['lats','biceps'],sh_press:['delts','triceps'],db_lateral:['delts'],rear_delt:['delts','lats'],arm_curl:['biceps','forearm'],pushdown:['triceps'],plank:['abs','delts'],deadbug:['abs'],decline_crunch:['abs'],bw_squat:['quads','glutes'],superman:['lowback','lats','glutes']};
+var MUS={lp_pin:['quads','glutes'],lp_45:['quads','glutes'],goblet:['quads','glutes'],leg_ext:['quads'],leg_curl:['hams','calves'],db_rdl:['hams','glutes','lowback'],adductor:['inner'],hip_abd:['glutes'],total_hip:['glutes','hams'],back_ext:['lowback','glutes','hams'],glute_br:['glutes','hams'],chest_press:['chest','triceps','delts'],incline:['chest','delts','triceps'],pec_deck:['chest','delts'],pushup:['chest','triceps'],lat_pd:['lats','biceps'],assist_chin:['lats','biceps'],cable_row:['lats','biceps','delts'],db_row:['lats','biceps'],tbar:['lats','biceps'],sh_press:['delts','triceps'],db_lateral:['delts'],rear_delt:['delts','lats'],arm_curl:['biceps','forearm'],pushdown:['triceps'],plank:['abs','delts'],deadbug:['abs'],decline_crunch:['abs'],bw_squat:['quads','glutes'],superman:['lowback','lats','glutes']};
 Object.keys(LIB).forEach(function(k){LIB[k].id=k;LIB[k].m=MUS[k]||[]});
 LIB.rear_delt.n='리어 델트 플라이';
 var MN={quads:'허벅지 앞',hams:'허벅지 뒤',inner:'허벅지 안쪽',calves:'종아리',glutes:'엉덩이',chest:'가슴',abs:'복근',lats:'등',lowback:'허리',delts:'어깨',biceps:'이두',triceps:'삼두',forearm:'전완'};
-var WSTART = {lp_pin:40,lp_45:0,goblet:8,leg_ext:15,leg_curl:15,db_rdl:6,adductor:20,chest_press:20,incline:15,pec_deck:15,lat_pd:25,assist_chin:30,cable_row:20,db_row:6,tbar:10,sh_press:10,db_lateral:2,rear_delt:10,arm_curl:10,pushdown:10};
+var WSTART = {lp_pin:40,lp_45:0,goblet:8,leg_ext:15,leg_curl:15,db_rdl:6,adductor:20,hip_abd:20,total_hip:10,chest_press:20,incline:15,pec_deck:15,lat_pd:25,assist_chin:30,cable_row:20,db_row:6,tbar:10,sh_press:10,db_lateral:2,rear_delt:10,arm_curl:10,pushdown:10};
 // ===== 자동 추천 규칙 =====
 var TPL = {
   A:{name:'전신 A',slots:[['lp_pin','goblet','bw_squat'],['chest_press','pushup'],['lat_pd','assist_chin','db_row','superman'],['leg_ext','glute_br'],['plank','deadbug']]},
@@ -317,7 +321,7 @@ var TPL = {
   PL:{name:'당기기',slots:[['lat_pd','assist_chin','superman'],['cable_row','db_row','superman'],['rear_delt','db_lateral'],['arm_curl'],['deadbug','plank']]},
   LG:{name:'하체',slots:[['lp_pin','goblet','bw_squat'],['leg_curl','db_rdl','glute_br'],['leg_ext','glute_br'],['adductor'],['back_ext','superman']]},
   R:{name:'가벼운 코어',slots:[['deadbug'],['glute_br'],['plank'],['superman']]},
-  L:{name:'하체',slots:[['lp_pin','goblet','bw_squat'],['leg_curl','db_rdl'],['leg_ext','glute_br'],['back_ext','glute_br'],['adductor'],['deadbug','plank']]}
+  L:{name:'하체',slots:[['lp_pin','goblet','bw_squat'],['leg_curl','db_rdl'],['leg_ext','glute_br'],['back_ext','glute_br'],['adductor','hip_abd','total_hip'],['deadbug','plank']]}
 };
 var GOALS = ['근력','체형','건강','체중 감량'], CAUTIONS = ['허리','무릎','어깨'];
 var CAUX=[['팔꿈치','팔꿈치'],['손목','손목'],['발목','발목'],['고관절','고관절'],['골반','고관절'],['사타구니','고관절'],['디스크','허리'],['허리','허리'],['무릎','무릎'],['어깨','어깨'],['목','목']];
@@ -459,7 +463,7 @@ function delCustom(gid){
   if(used)g.gone=true;else{D.extraGear=D.extraGear.filter(function(x){return x.id!==gid});delete D.weights[xid]}
   regCustom();
 }
-var VER='0.8.1';
+var VER='0.8.2';
 var KEY='gymcoach-v1',RECK=['가슴','어깨','팔','코어','하체 앞','등','엉덩이','햄스트링'];
 function blank(){return {v:1,onboarded:false,settings:{freq:3,goal:'근력',caution:[],minutes:45},exp:'처음',gearOn:GEAR.map(function(g){return g.id}),prog:null,memos:{},extraGear:[],history:[],weights:{},nextDay:0,places:[{id:'p1',name:'내 헬스장'}],placeId:'p1',chinSplit:1,body:{h:null,log:[]}}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -835,6 +839,7 @@ function frontPerson(o,m,u){
     h+=fLimb(H,K,15,11,NC)+fLimb(K,A,9.5,6.5,NC)+'<ellipse cx="'+A[0].toFixed(1)+'" cy="'+(A[1]+3).toFixed(1)+'" rx="5.5" ry="3" fill="'+NC+'"/>';
     if(has('inner')){var q=frame(H,K,false),test=q(0.5,3);var s2=Math.abs(test[0]-80)<Math.abs(q(0.5,-3)[0]-80)?1:-1;red+=lens(H,K,0.05,0.95,s2,1,6.5,-1.5)}
     if(has('quads'))red+=lens(H,K,0.05,0.95,1,0,5.5,-5.5);
+    if(has('glutes'))red+='<ellipse cx="'+(H[0]+sx*5).toFixed(1)+'" cy="'+(H[1]-3)+'" rx="6" ry="7.5"/>';
   });
   var arms='';
   [[0,-1],[1,1]].forEach(function(sd){var i=sd[0],sx=sd[1],S=[80+sx*16,62+dy],W=o.hands[i],E=o.elbows?o.elbows[i]:outerIK(S,W)[0];
@@ -877,6 +882,15 @@ SCN.g_stairs=function(t,ph){ph=ph||0;
   var nf=footAt(ph),ff=footAt(ph+0.5),hy=Math.min(nf[1],ff[1]);
   return {b:mBase()+'<path d="M104 26 L132 26 L146 131 L56 131 L56 127 L100 127 Z" fill="'+MC.dk+'" stroke="'+MC.fr+'" stroke-width="1.5"/>'+mL(102,40,58,124,7,MC.pl)+steps+mL(108,56,114,26,4)+mL(96,56,112,56,4),
     p:{hip:[80,hy-36],t:-80,hand:[102,57],foot:nf,ff:ff},f:mGrip(102,56)}};
+
+MACH.hip_abd=function(t){return MACH.adductor(1-t)};
+MACH.total_hip=function(t){var px=lp(86,58,t),py=lp(102,110,t);return mBase()+'<rect x="122" y="30" width="22" height="101" rx="5" fill="'+MC.dk+'" stroke="'+MC.fr+'" stroke-width="1.5"/>'+mL(126,50,100,50,4)+mGrip(100,50)+pivot(122,92)+mL(122,92,px,py,4)+mPad(px-2,py-8,px-2,py+10,8)+mL(56,131,104,131,5)};
+FSCN.hip_abd=function(t){var kx=lp(9,28,t),o={knees:[[80-kx,108],[80+kx,108]],ankles:[[80-kx+3,128],[80+kx-3,128]],hands:[[56,98],[104,98]]},pd='fill="'+MC.pad+'" stroke="'+MC.edge+'" stroke-width="1.3"';
+  return {b:mBase()+stackBack(128,26,22,105,t)+'<rect x="62" y="44" width="36" height="56" rx="6" '+pd+'/>'+mL(80,108,80,131,5),o:o,
+    f:'<rect x="52" y="100" width="56" height="8" rx="3" '+pd+'/>'+mL(80,124,80-kx-7,114,3.5)+mL(80,124,80+kx+7,114,3.5)+'<rect x="'+(80-kx-11)+'" y="98" width="6" height="22" rx="3" '+pd+'/><rect x="'+(80+kx+5)+'" y="98" width="6" height="22" rx="3" '+pd+'/>'+mGrip(56,99)+mGrip(104,99)}};
+SCN.total_hip=function(t){var dx=24*t,foot=[80-dx,63+Math.sqrt(59*59-dx*dx)-2],K=ik([80,63],foot,PL.th,PL.sh,-1)[0];
+  return {b:mBase()+'<rect x="122" y="30" width="22" height="101" rx="5" fill="'+MC.dk+'" stroke="'+MC.fr+'" stroke-width="1.5"/>'+mL(124,57,104,57,4)+mL(122,92,K[0]-6,K[1]+3,4)+pivot(122,92)+mL(46,127,114,127,3,MC.edge),
+    p:{hip:[80,63],t:-86,hand:[104,57],foot:foot,ff:[82,121]},f:mPad(K[0]-6,K[1]-6,K[0]-6,K[1]+10,8)+mGrip(104,57)}};
 // ===== 기구별 운동할 때 신경 쓸 점 (4개씩) =====
 var TIPS={
   lp_pin:['등과 엉덩이를 등받이에 완전히 붙이고 시작','발은 발판 가운데, 어깨너비로','무릎을 끝까지 펴서 잠그지 않기','내릴 때 엉덩이가 들리기 직전까지만'],
@@ -886,6 +900,8 @@ var TIPS={
   leg_curl:['무릎을 기계의 돌아가는 축과 맞추기','허벅지 패드로 다리를 단단히 고정','엉덩이가 의자에서 들리지 않게','반동 없이 2초 동안 돌아오기'],
   db_rdl:['덤벨을 허벅지에 붙여서 내리기','무릎은 살짝만 굽히고 엉덩이를 뒤로','허리는 끝까지 곧게, 등이 굽으면 멈추기','허벅지 뒤가 당길 때까지만 내리기'],
   adductor:['시작 각도는 편하게 벌어지는 만큼만','허리를 등받이에 붙이기','모을 때 1초 조이고 천천히 벌리기','다리를 벌릴 때 반동 쓰지 않기'],
+  hip_abd:['허리를 등받이에 붙이기','패드를 무릎 바깥쪽에 맞추기','벌릴 때 1초 멈추고 천천히 모으기','가볍게 시작, 반동 쓰지 않기'],
+  total_hip:['손잡이를 잡고 상체를 곧게 세우기','패드를 허벅지 뒤(무릎 바로 위)에 대기','다리만 천천히, 몸통은 흔들지 않기','서 있는 다리 무릎은 살짝 굽히기'],
   back_ext:['골반이 패드 끝에 오도록 높이 조절','몸이 일직선이 될 때까지만 올라오기','허리를 뒤로 젖히지 않기','팔은 가슴 앞에 모으고 반동 없이'],
   glute_br:['발뒤꿈치로 바닥을 밀기','무릎부터 어깨까지 일직선일 때까지만','위에서 엉덩이를 1초 조이기','허리가 꺾이지 않게 배에 힘 주기'],
   chest_press:['손잡이가 가슴 중간 높이가 되게 의자 맞추기','어깨를 내리고 가슴을 편 채로','팔꿈치는 몸통에서 45도 정도','돌아올 때 무게 판이 부딪히지 않게'],
@@ -1005,7 +1021,7 @@ function vHome(){
   var doneDates={};D.history.forEach(function(s){doneDates[s.date]=1});
   var tired=RECK.filter(function(k){return REC[k]<80});
   var h='<div class="scene">';
-  h+='<div><div class="eyebrow">주 '+D.settings.freq+'회 · '+D.settings.goal+' · '+(D.history.length+1)+'번째 운동'+(adapting()?' · 적응 기간':'')+(D.places.length>1?' · '+esc(curPlace().name):'')+'</div><h1>'+dayLabel(now)+'</h1></div>';
+  h+='<div><div class="eyebrow">주 '+D.settings.freq+'회 · '+D.settings.goal+' · '+(D.history.length+1)+'번째 운동'+(adapting()?' · 적응 기간':'')+(D.places.length>1?' · '+esc(curPlace().name):'')+'</div><div class="row between" style="align-items:baseline"><h1>'+dayLabel(now)+'</h1><span class="small faint" style="white-space:nowrap">v'+VER+'</span></div></div>';
   h+='<div class="week">'+['월','화','수','목','금','토','일'].map(function(d,i){var x=new Date(mon);x.setDate(mon.getDate()+i);var k=ymd(x),cls=doneDates[k]?'done':(k===tdy?'today':'');if(k===tdy&&doneDates[k])cls='today done';return '<button class="day '+cls+'" data-act="dayinfo" data-d="'+k+'" aria-label="'+(x.getMonth()+1)+'월 '+x.getDate()+'일 기록 보기"><span class="d">'+d+'</span><span class="n">'+x.getDate()+'</span><span class="m"></span></button>'}).join('')+'</div>';
   var lb=lastBody(),bb=lb?bmiOf(lb.kg,D.body.h):null,bt;
   if(!lb)bt='몸무게·키를 기록해요 <span class="faint">· BMI도 알려드려요</span>';
@@ -1017,7 +1033,7 @@ function vHome(){
   h+='<div class="legend"><span><i class="dot" style="background:var(--good)"></i>회복됨</span><span><i class="dot" style="background:var(--warn)"></i>조금 피곤</span><span><i class="dot" style="background:var(--bad)"></i>쉬어야 함</span></div>';
   var msg=!ls?'아직 기록이 없어요. 첫 운동을 시작해 보세요!':(tired.length?tired.join('·')+'에 피로가 남아 있어서 오늘 운동량을 조금 줄였어요.':'모든 부위가 회복됐어요.');
   h+='<p class="small muted" style="text-align:center">'+msg+(ls?'<br><span class="faint">지난 운동: '+shortDate(ls.date)+' '+ls.dayName+' · '+ls.mins+'분</span>':'')+'</p></div>';
-  h+='<div class="bottom"><button class="btn pri" data-act="go" data-s="place">오늘 운동 시작</button><button class="link" data-act="go" data-s="preview" style="text-align:center">운동 목록 먼저 보기</button><p class="small faint" style="text-align:center;margin:0">짐코치 테스트 버전 '+VER+'</p></div></div>';
+  h+='<div class="bottom"><button class="btn pri" data-act="go" data-s="place">오늘 운동 시작</button><button class="link" data-act="go" data-s="preview" style="text-align:center">운동 목록 먼저 보기</button></div></div>';
   return h;
 }
 
@@ -1414,8 +1430,8 @@ function sheetSettings(){
   h+='<div><h3 style="margin-bottom:6px">아프거나 조심할 부위</h3><div class="chips">'+CAUTIONS.concat(['기타']).map(function(c){return '<button data-act="scau" data-v="'+c+'" aria-pressed="'+(c==='기타'?!!st.etcOn:st.caution.indexOf(c)>=0)+'">'+c+'</button>'}).join('')+'</div>'+(st.etcOn?etcField('draft',st):'')+'</div>';
   return h+'<button class="btn pri" data-act="sapply">새로 추천받기</button><button class="btn ghost" data-act="close">취소</button>';
 }
-var SHAPES=[['chest_press','앉아서 가슴 앞으로 밀기'],['incline','비스듬히 앉아 위로 밀기'],['pec_deck','팔을 앞에서 모으기'],['sh_press','앉아서 머리 위로 밀기'],['lat_pd','위에서 아래로 당기기'],['cable_row','앉아서 몸쪽으로 당기기'],['tbar','숙여서 당기기 (티바)'],['assist_chin','철봉에 매달려 오르기'],['leg_ext','앉아서 다리 펴기'],['leg_curl','다리 굽혀 뒤로 당기기'],['lp_pin','앉아서 발로 밀기'],['lp_45','누워서 비스듬히 밀기'],['adductor','다리 벌렸다 모으기'],['arm_curl','팔 굽혀 올리기'],['pushdown','줄을 아래로 누르기'],['back_ext','엎드려 허리 펴기'],['decline_crunch','비스듬히 누워 윗몸 일으키기']];
-var GSHAPE=[['back_ext',/백.?익스텐션|허리/],['tbar',/티바|t-?bar/i],['lp_45',/45도|핵|해크|hack/i],['lp_pin',/레그.?프레스|카프|종아리/],['leg_curl',/레그.?컬|햄스트링/],['leg_ext',/익스텐션/],['adductor',/이너|어덕|어브덕|힙.?어/],['incline',/인클라인/],['chest_press',/체스트|가슴.?프레스|해머/],['pec_deck',/펙|플라이|크로스오버/],['sh_press',/숄더|어깨|레터럴|밀리터리/],['lat_pd',/풀다운|랫|lat/i],['assist_chin',/친업|풀업|어시스트|철봉/],['cable_row',/로우|row/i],['arm_curl',/암컬|이두|바이셉|컬/],['pushdown',/푸시다운|삼두|트라이|딥/],['decline_crunch',/크런치|싯업|복근/]];
+var SHAPES=[['chest_press','앉아서 가슴 앞으로 밀기'],['incline','비스듬히 앉아 위로 밀기'],['pec_deck','팔을 앞에서 모으기'],['sh_press','앉아서 머리 위로 밀기'],['lat_pd','위에서 아래로 당기기'],['cable_row','앉아서 몸쪽으로 당기기'],['tbar','숙여서 당기기 (티바)'],['assist_chin','철봉에 매달려 오르기'],['leg_ext','앉아서 다리 펴기'],['leg_curl','다리 굽혀 뒤로 당기기'],['lp_pin','앉아서 발로 밀기'],['lp_45','누워서 비스듬히 밀기'],['adductor','다리 벌렸다 모으기'],['hip_abd','앉아서 다리 바깥으로 벌리기'],['total_hip','서서 다리 뒤·옆으로 움직이기'],['arm_curl','팔 굽혀 올리기'],['pushdown','줄을 아래로 누르기'],['back_ext','엎드려 허리 펴기'],['decline_crunch','비스듬히 누워 윗몸 일으키기']];
+var GSHAPE=[['back_ext',/백.?익스텐션|허리/],['tbar',/티바|t-?bar/i],['lp_45',/45도|핵|해크|hack/i],['lp_pin',/레그.?프레스|카프|종아리/],['leg_curl',/레그.?컬|햄스트링/],['leg_ext',/익스텐션/],['total_hip',/토탈|total|멀티.?힙|multi/i],['hip_abd',/어브덕|abduct|아웃.?타이|힙.?어/i],['adductor',/이너|어덕|애덕|adduct/i],['incline',/인클라인/],['chest_press',/체스트|가슴.?프레스|해머/],['pec_deck',/펙|플라이|크로스오버/],['sh_press',/숄더|어깨|레터럴|밀리터리/],['lat_pd',/풀다운|랫|lat/i],['assist_chin',/친업|풀업|어시스트|철봉/],['cable_row',/로우|row/i],['arm_curl',/암컬|이두|바이셉|컬/],['pushdown',/푸시다운|삼두|트라이|딥/],['decline_crunch',/크런치|싯업|복근/]];
 function guessShape(nm){var t=nm.replace(/\s/g,'');for(var i=0;i<GSHAPE.length;i++)if(GSHAPE[i][1].test(t))return GSHAPE[i][0];return null}
 function shapeLabel(k){for(var i=0;i<SHAPES.length;i++)if(SHAPES[i][0]===k)return SHAPES[i][1];return ''}
 // 사진은 폰 안에만 저장: 긴 쪽 720px, JPEG로 줄여서
@@ -1425,7 +1441,7 @@ function shrinkPhoto(file,cb){
   im.onerror=function(){URL.revokeObjectURL(url);cb(null)};
   im.src=url;
 }
-var GPRESETS=[['해머 스트렝스 프레스','가슴',1,'chest_press'],['케이블 크로스오버','가슴',1,'pec_deck'],['시티드 로우 머신','등',1,'cable_row'],['핵 스쿼트 머신','하체',1,'lp_45'],['힙 어브덕션 머신','하체',1,'adductor'],['카프 레이즈 머신','하체',1,'lp_pin'],['사이드 레터럴 머신','어깨',1,'sh_press'],['트라이셉스 딥 머신','팔',1,'pushdown'],['복근 크런치 머신','코어',1,'decline_crunch'],['바벨 · 이지바','팔',1],['케틀벨','하체',1],['철봉 · 딥 바','등',0,'assist_chin'],['복근 롤러','코어',0]];
+var GPRESETS=[['해머 스트렝스 프레스','가슴',1,'chest_press'],['케이블 크로스오버','가슴',1,'pec_deck'],['시티드 로우 머신','등',1,'cable_row'],['핵 스쿼트 머신','하체',1,'lp_45'],['힙 어브덕션 머신','하체',1,'hip_abd'],['토탈 힙 머신','하체',1,'total_hip'],['카프 레이즈 머신','하체',1,'lp_pin'],['사이드 레터럴 머신','어깨',1,'sh_press'],['트라이셉스 딥 머신','팔',1,'pushdown'],['복근 크런치 머신','코어',1,'decline_crunch'],['바벨 · 이지바','팔',1],['케틀벨','하체',1],['철봉 · 딥 바','등',0,'assist_chin'],['복근 롤러','코어',0]];
 var GPART_HELP={'하체':'허벅지·엉덩이·종아리','가슴':'가슴 · 팔 밀기','등':'등 · 팔 당기기','어깨':'어깨 · 팔 들기','팔':'이두·삼두','코어':'배 · 허리'};
 var GGUESS=[['코어',/크런치|싯업|플랭크|복근|코어|롤러|트위스트|레그레이즈/],['하체',/레그|스쿼트|런지|힙|카프|종아리|햄|허벅|글루트|엉덩|핵|스텝/],['가슴',/체스트|가슴|펙|플라이|벤치|푸시업|크로스오버/],['등',/풀다운|로우|친업|풀업|랫|등|철봉|데드|티바/],['어깨',/숄더|어깨|레터럴|리어|밀리터리/],['팔',/컬|이두|삼두|트라이|푸시다운|킥백|암|딥|바벨/]];
 function guessGear(nm){
@@ -1466,7 +1482,7 @@ function sheetAddGear(){
     h+=off.length?'<div class="chips">'+off.map(function(x){return '<button data-act="gon" data-g="'+x.id+'">+ '+x.n+'</button>'}).join('')+'</div><p class="small faint">누르면 바로 켜지고, 직접 고치지 않은 프로그램에는 자동으로 들어가요.</p>':'<p class="small muted">목록에 있는 기구는 모두 켜져 있어요. 목록에 없는 기구는 "새로 만들기"에서 넣어주세요.</p>';
     return h+'<button class="btn ghost" data-act="close">닫기</button>';
   }
-  if(g.photo)h+='<div><img class="gphoto" src="'+g.photo+'" alt="내가 찍은 기구 사진"><div class="row between" style="margin-top:6px"><span class="small muted">참고용이에요 · 저장하지 않아요</span><span class="row" style="gap:14px"><button class="link" data-act="gphoto" data-m="cam">다시 찍기</button><button class="link" data-act="gphoto" data-m="pick">다른 사진</button><button class="link" data-act="gphotox">지우기</button></span></div></div>';
+  if(g.photo)h+='<div><img class="gphoto" src="'+g.photo+'" alt="내가 찍은 기구 사진"><p class="small muted gnote">참고용이에요 · 저장하지 않아요</p><div class="glinks"><button class="link" data-act="gphoto" data-m="cam">다시 찍기</button><button class="link" data-act="gphoto" data-m="pick">다른 사진</button><button class="link" data-act="gphotox">지우기</button></div></div>';
   else h+='<div class="gcamrow"><button class="btn sec" data-act="gphoto" data-m="cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 찍기</button><button class="btn sec" data-act="gphoto" data-m="pick"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>앨범에서</button></div>';
   h+='<input type="file" id="gcam" accept="image/*" capture="environment" data-slot="gphoto" hidden><input type="file" id="gpick" accept="image/*" data-slot="gphoto" hidden>';
   h+='<p class="small muted">'+(g.photo?'사진을 보면서 가장 비슷한 모양을 골라요. 등록하면 사진은 지워지고, 다른 기구처럼 그림으로 등록돼요.':'기구 사진을 찍거나, 이름을 적어 보세요. 모양·부위·무게는 최대한 자동으로 골라 드려요.')+'</p>';
