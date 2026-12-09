@@ -113,6 +113,9 @@ h3{font-size:15px;margin:0;font-weight:600}
 .bthumb{width:100px;aspect-ratio:8/7;border-radius:12px;background:#0b0c0e;overflow:hidden;display:block}.bthumb svg{width:100%;height:100%;display:block}
 .item.big{grid-template-columns:100px 1fr;gap:10px}
 .grip{width:24px}
+.gcamrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gcamrow .btn{display:flex;align-items:center;justify-content:center;gap:8px}
+.gshapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gshapes button{background:var(--surface-2);border-radius:12px;padding:5px;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;text-align:center}.gshapes .sv{display:block;aspect-ratio:8/7;background:#0b0c0e;border-radius:8px;overflow:hidden}.gshapes .sv svg{width:100%;height:100%;display:block}.gshapes small{font-size:11px;line-height:1.25;color:var(--fg)}.gshapes button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.gphoto{width:100%;max-height:190px;object-fit:cover;border-radius:12px;display:block}
 .gparts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gparts.two{grid-template-columns:1fr 1fr}.gparts button{background:var(--surface-2);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}.gparts button b{font-size:15px}.gparts button small{font-size:11px;color:var(--muted)}.gparts button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
 .tg{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}.tg.on{background:var(--accent-soft);color:var(--accent)}
 .nm{font-weight:600;font-size:15px}
@@ -377,8 +380,9 @@ function regCustom(){
   Object.keys(GMAP).forEach(function(k){if(GMAP[k].custom)delete GMAP[k]});
   D.extraGear.forEach(function(g){
     var xid='x_'+g.id;
-    LIB[xid]={id:xid,n:g.nm,part:g.part,rec:CPART_REC[g.part],gear:g.id,step:g.kg?5:0,reps:[10,12],cau:[],tips:CTIPS,m:CPART_MUS[g.part].slice(),custom:true};
-    if(!g.gone)GMAP[g.id]={id:g.id,n:g.nm,cat:'내 기구',custom:true};
+    var bs=g.shape&&LIB[g.shape]&&!LIB[g.shape].custom?LIB[g.shape]:null;
+    LIB[xid]={id:xid,n:g.nm,part:g.part,rec:CPART_REC[g.part],gear:g.id,step:g.kg?(bs&&bs.step?bs.step:5):0,reps:bs?bs.reps.slice():[10,12],cau:bs?bs.cau.slice():[],tips:bs?bs.tips:CTIPS,m:bs?bs.m.slice():CPART_MUS[g.part].slice(),custom:true,scene:bs?g.shape:null};
+    if(!g.gone)GMAP[g.id]={id:g.id,n:g.nm,cat:'내 기구',custom:true,shape:bs?g.shape:null,photo:g.photo||null};
   });
 }
 // 예전 저장 데이터를 새 구조로 맞춘다
@@ -449,10 +453,11 @@ function delCustom(gid){
   strip(D.prog);
   D.places.forEach(function(p){strip(p.prog);if(p.gearOn)p.gearOn=p.gearOn.filter(function(x){return x!==gid})});
   D.gearOn=D.gearOn.filter(function(x){return x!==gid});
-  delete D.memos[gid];
+  delete D.memos[gid];g.photo=null;
   if(used)g.gone=true;else{D.extraGear=D.extraGear.filter(function(x){return x.id!==gid});delete D.weights[xid]}
   regCustom();
 }
+var VER='0.8.0';
 var KEY='gymcoach-v1',RECK=['가슴','어깨','팔','코어','하체 앞','등','엉덩이','햄스트링'];
 function blank(){return {v:1,onboarded:false,settings:{freq:3,goal:'근력',caution:[],minutes:45},exp:'처음',gearOn:GEAR.map(function(g){return g.id}),prog:null,memos:{},extraGear:[],history:[],weights:{},nextDay:0,places:[{id:'p1',name:'내 헬스장'}],placeId:'p1',chinSplit:1,body:{h:null,log:[]}}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -915,7 +920,7 @@ FSCN.g_smith=function(t){var dy=lp(-24,-6,t),hy=lp(76,94,t),kx=lp(9,20,t),ky=lp(
     f:mL(12,by,148,by,4,MC.cr)+carriage(22)+carriage(138)+'<rect x="6" y="'+(by-17)+'" width="7" height="34" rx="2" fill="'+MC.pl+'" stroke="'+MC.edge+'" stroke-width="1.2"/><rect x="147" y="'+(by-17)+'" width="7" height="34" rx="2" fill="'+MC.pl+'" stroke="'+MC.edge+'" stroke-width="1.2"/>'}};
 function metaOf(id){return LIB[id]||GMETA[id]}
 sceneSvg=function(id,t,ph){
-  var e=metaOf(id),u='sc'+(++scUid),h='<svg viewBox="0 0 160 140" role="img" aria-label="'+esc(e.n)+' 하는 모습"><defs><filter id="'+u+'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.9"/></filter></defs>';
+  var e=metaOf(id),sid0=id;if(e&&e.scene&&!SCN[id]&&!FSCN[id])id=e.scene;var u='sc'+(++scUid),h='<svg viewBox="0 0 160 140" role="img" aria-label="'+esc(e.n)+' 하는 모습"><defs><filter id="'+u+'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.9"/></filter></defs>';
   if(FSCN[id]){var fs=FSCN[id](t||0);h+=fs.b+frontPerson(fs.o,e.m,u)+fs.f;return h+'</svg>'}
   var F=SCN[id];if(!F)return machSvg(machFor(e),e.n,t);
   var s=F(t||0,ph||0),P=person(s.p,e.m,u);
@@ -924,7 +929,7 @@ sceneSvg=function(id,t,ph){
 };
 var EXM={bw_squat:'mat',superman:'mat',goblet:'db',db_rdl:'db',db_lateral:'db',glute_br:'mat',pushup:'mat',plank:'mat',deadbug:'mat',rear_delt:'pec_deck',decline_crunch:'decline',cable_row:'cable_row'};
 var GEARM={cable:'cable_row',db:'db',bench:'bench',smith:'smith',treadmill:'treadmill',stairs:'stairs',bike:'bike',back_ext:'back_ext',decline:'decline'};
-function machFor(e){return e.custom?'custom':EXM[e.id]||(MACH[e.id]?e.id:GEARM[e.gear]||'mat')}
+function machFor(e){return e.custom?(e.scene&&LIB[e.scene]?machFor(LIB[e.scene]):'custom'):EXM[e.id]||(MACH[e.id]?e.id:GEARM[e.gear]||'mat')}
 function machSvg(key,label,t){var f=MACH[key]||MACH.mat;return '<svg viewBox="0 0 160 140" role="img" aria-label="'+esc(label||'')+' 기구 그림">'+f(t||0)+'</svg>'}
 // 기구 그림을 누르면 움직임 재생 / 다시 누르면 멈춤
 var reduceMotion=false;try{reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
@@ -935,12 +940,12 @@ function machTick(ts){
   requestAnimationFrame(machTick);
 }
 requestAnimationFrame(machTick);
-function scenePlayer(id){var e=metaOf(id);if(e.custom)return machPlayer('custom',e.n);return '<button class="plac-mach" data-act="mplay" data-ex="'+id+'" data-mach="'+machFor(e)+'" data-label="'+esc(e.n)+'" data-play="0" aria-label="'+esc(e.n)+' 하는 모습 재생"><span class="mbox">'+sceneSvg(id,0)+'</span><span class="mhint">▶ 눌러서 움직임 보기</span></button>'}
+function scenePlayer(id){var e=metaOf(id);if(e.custom&&!e.scene)return machPlayer('custom',e.n);return '<button class="plac-mach" data-act="mplay" data-ex="'+id+'" data-mach="'+machFor(e)+'" data-label="'+esc(e.n)+'" data-play="0" aria-label="'+esc(e.n)+' 하는 모습 재생"><span class="mbox">'+sceneSvg(id,0)+'</span><span class="mhint">▶ 눌러서 움직임 보기</span></button>'}
 function machPlayer(key,label){var still=STILL[key];return '<button class="plac-mach" '+(still?'':'data-act="mplay" ')+'data-mach="'+key+'" data-label="'+esc(label)+'" data-play="0" aria-label="'+esc(label)+' 기구 움직임 '+(still?'':'재생')+'"><span class="mbox">'+machSvg(key,label,0)+'</span>'+(still?'':'<span class="mhint">▶ 눌러서 움직임 보기</span>')+'</button>'}
 var FRONTM=['chest','abs','quads','inner','biceps','shin'],BACKM=['lats','lowback','glutes','hams','calves','triceps'];
 function mainView(m){var a=m.filter(function(k){return FRONTM.indexOf(k)>=0}).length,b=m.filter(function(k){return BACKM.indexOf(k)>=0}).length;return b>a?'back':'front'}
 function thumb(e){return '<span class="thumb">'+machSvg(e?machFor(e):'mat',e?e.n:'')+'</span>'}
-function gthumb(g){var u=usesOf(g.id),k=g.custom?'custom':MACH[g.id]?g.id:GEARM[g.id]||(u.length?machFor(LIB[u[0]]):'mat');return '<span class="thumb">'+machSvg(k,g.n)+'</span>'}
+function gthumb(g){if(g.photo)return '<span class="thumb" style="padding:0"><img src="'+g.photo+'" alt="" style="width:100%;height:100%;object-fit:cover"></span>';var u=usesOf(g.id),k=g.custom?(g.shape&&LIB[g.shape]?machFor(LIB[g.shape]):'custom'):MACH[g.id]?g.id:GEARM[g.id]||(u.length?machFor(LIB[u[0]]):'mat');return '<span class="thumb">'+machSvg(k,g.n)+'</span>'}
 function placard(id,tips){
   var e=metaOf(id);
   var h='<div class="plac grow"><div class="plac-h">'+e.n+'</div><div class="plac-b">';
@@ -1010,7 +1015,7 @@ function vHome(){
   h+='<div class="legend"><span><i class="dot" style="background:var(--good)"></i>회복됨</span><span><i class="dot" style="background:var(--warn)"></i>조금 피곤</span><span><i class="dot" style="background:var(--bad)"></i>쉬어야 함</span></div>';
   var msg=!ls?'아직 기록이 없어요. 첫 운동을 시작해 보세요!':(tired.length?tired.join('·')+'에 피로가 남아 있어서 오늘 운동량을 조금 줄였어요.':'모든 부위가 회복됐어요.');
   h+='<p class="small muted" style="text-align:center">'+msg+(ls?'<br><span class="faint">지난 운동: '+shortDate(ls.date)+' '+ls.dayName+' · '+ls.mins+'분</span>':'')+'</p></div>';
-  h+='<div class="bottom"><button class="btn pri" data-act="go" data-s="place">오늘 운동 시작</button><button class="link" data-act="go" data-s="preview" style="text-align:center">운동 목록 먼저 보기</button></div></div>';
+  h+='<div class="bottom"><button class="btn pri" data-act="go" data-s="place">오늘 운동 시작</button><button class="link" data-act="go" data-s="preview" style="text-align:center">운동 목록 먼저 보기</button><p class="small faint" style="text-align:center;margin:0">짐코치 테스트 버전 '+VER+'</p></div></div>';
   return h;
 }
 
@@ -1282,7 +1287,7 @@ function vMe(){
   h+='<button class="mrow" data-act="places"><span><span class="nm">운동 장소</span><br><span class="meta">'+esc(curPlace().name)+(D.places.length>1?' 외 '+(D.places.length-1)+'곳':' · 집이나 다른 헬스장도 따로 저장해요')+'</span></span><span class="chev">›</span></button>';
   h+='<button class="mrow" data-act="go" data-s="gear"><span><span class="nm">'+esc(curPlace().name)+' 기구</span><br><span class="meta">'+D.gearOn.length+'개 사용 · 내 기구 '+D.extraGear.filter(function(g){return !g.gone}).length+'개 · 세팅 메모 '+Object.keys(D.memos).length+'개</span></span><span class="chev">›</span></button>';
   h+='<button class="mrow" data-act="data"><span><span class="nm">내 데이터 · 백업</span><br><span class="meta">운동 '+D.history.length+'회 기록 · 이 폰 안에만 저장돼요</span></span><span class="chev">›</span></button>';
-  return h+'</div><p class="small faint" style="margin-top:auto;text-align:center">짐코치 테스트 버전 0.7.0</p></div>';
+  return h+'</div><p class="small faint" style="margin-top:auto;text-align:center">짐코치 테스트 버전 '+VER+'</p></div>';
 }
 function sheetBody(){
   var b=S.bd,ex=bodyOn(b.d);
@@ -1356,6 +1361,7 @@ function usesOf(gid){return Object.keys(LIB).filter(function(k){return LIB[k].ge
 function sheetEx(id){
   var e=LIB[id],g=GMAP[e.gear];
   var h='<div style="height:min(58vh,440px);display:flex;flex-direction:column">'+placard(id,true)+'</div><p class="small muted">목표 '+repsText(e)+(g?' · '+g.n:' · 기구 없이')+'</p>';
+  if(g&&g.photo)h+='<img class="gphoto" src="'+g.photo+'" alt="내 기구 사진">';
   if(g)h+=memoField(e.gear);
   return h+'<button class="btn sec" data-act="close">닫기</button>';
 }
@@ -1365,6 +1371,7 @@ function sheetGear(gid){
   if(u.length)h+='<div style="height:min(46vh,340px);display:flex">'+placard(u[0],false)+'</div>';
   else if(GMETA['g_'+gid])h+='<div style="height:min(56vh,420px);display:flex;flex-direction:column">'+placard('g_'+gid,true)+'</div>';
   else h+='<div class="plac" style="padding:12px;max-height:40vh">'+gthumb(g).replace('class="thumb"','class="thumb" style="width:100%;height:auto;aspect-ratio:8/7"')+'</div>';
+  if(g.photo)h+='<img class="gphoto" src="'+g.photo+'" alt="내 기구 사진">';
   h+=memoField(gid);
   var on=D.gearOn.indexOf(gid)>=0;h+='<button class="btn ghost sm" data-act="gtoggle" data-g="'+gid+'">'+(on?'이 장소에 없는 기구로 표시':'이 장소에 있는 기구로 표시')+'</button>';
   if(u.length)h+='<div><h3 style="margin-bottom:6px">이 기구로 하는 운동</h3><div class="chips">'+u.map(function(k){return '<button data-act="exinfo" data-id="'+k+'">'+LIB[k].n+'</button>'}).join('')+'</div></div>';
@@ -1407,7 +1414,18 @@ function sheetSettings(){
   h+='<div><h3 style="margin-bottom:6px">아프거나 조심할 부위</h3><div class="chips">'+CAUTIONS.concat(['기타']).map(function(c){return '<button data-act="scau" data-v="'+c+'" aria-pressed="'+(c==='기타'?!!st.etcOn:st.caution.indexOf(c)>=0)+'">'+c+'</button>'}).join('')+'</div>'+(st.etcOn?etcField('draft',st):'')+'</div>';
   return h+'<button class="btn pri" data-act="sapply">새로 추천받기</button><button class="btn ghost" data-act="close">취소</button>';
 }
-var GPRESETS=[['해머 스트렝스 프레스','가슴',1],['케이블 크로스오버','가슴',1],['시티드 로우 머신','등',1],['핵 스쿼트 머신','하체',1],['힙 어브덕션 머신','하체',1],['카프 레이즈 머신','하체',1],['사이드 레터럴 머신','어깨',1],['트라이셉스 딥 머신','팔',1],['복근 크런치 머신','코어',1],['바벨 · 이지바','팔',1],['케틀벨','하체',1],['철봉 · 딥 바','등',0],['복근 롤러','코어',0]];
+var SHAPES=[['chest_press','앉아서 가슴 앞으로 밀기'],['incline','비스듬히 앉아 위로 밀기'],['pec_deck','팔을 앞에서 모으기'],['sh_press','앉아서 머리 위로 밀기'],['lat_pd','위에서 아래로 당기기'],['cable_row','앉아서 몸쪽으로 당기기'],['tbar','숙여서 당기기 (티바)'],['assist_chin','철봉에 매달려 오르기'],['leg_ext','앉아서 다리 펴기'],['leg_curl','다리 굽혀 뒤로 당기기'],['lp_pin','앉아서 발로 밀기'],['lp_45','누워서 비스듬히 밀기'],['adductor','다리 벌렸다 모으기'],['arm_curl','팔 굽혀 올리기'],['pushdown','줄을 아래로 누르기'],['back_ext','엎드려 허리 펴기'],['decline_crunch','비스듬히 누워 윗몸 일으키기']];
+var GSHAPE=[['back_ext',/백.?익스텐션|허리/],['tbar',/티바|t-?bar/i],['lp_45',/45도|핵|해크|hack/i],['lp_pin',/레그.?프레스|카프|종아리/],['leg_curl',/레그.?컬|햄스트링/],['leg_ext',/익스텐션/],['adductor',/이너|어덕|어브덕|힙.?어/],['incline',/인클라인/],['chest_press',/체스트|가슴.?프레스|해머/],['pec_deck',/펙|플라이|크로스오버/],['sh_press',/숄더|어깨|레터럴|밀리터리/],['lat_pd',/풀다운|랫|lat/i],['assist_chin',/친업|풀업|어시스트|철봉/],['cable_row',/로우|row/i],['arm_curl',/암컬|이두|바이셉|컬/],['pushdown',/푸시다운|삼두|트라이|딥/],['decline_crunch',/크런치|싯업|복근/]];
+function guessShape(nm){var t=nm.replace(/\s/g,'');for(var i=0;i<GSHAPE.length;i++)if(GSHAPE[i][1].test(t))return GSHAPE[i][0];return null}
+function shapeLabel(k){for(var i=0;i<SHAPES.length;i++)if(SHAPES[i][0]===k)return SHAPES[i][1];return ''}
+// 사진은 폰 안에만 저장: 긴 쪽 720px, JPEG로 줄여서
+function shrinkPhoto(file,cb){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){try{var m=720,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);cb(c.toDataURL('image/jpeg',0.72))}catch(e){cb(null)}};
+  im.onerror=function(){URL.revokeObjectURL(url);cb(null)};
+  im.src=url;
+}
+var GPRESETS=[['해머 스트렝스 프레스','가슴',1,'chest_press'],['케이블 크로스오버','가슴',1,'pec_deck'],['시티드 로우 머신','등',1,'cable_row'],['핵 스쿼트 머신','하체',1,'lp_45'],['힙 어브덕션 머신','하체',1,'adductor'],['카프 레이즈 머신','하체',1,'lp_pin'],['사이드 레터럴 머신','어깨',1,'sh_press'],['트라이셉스 딥 머신','팔',1,'pushdown'],['복근 크런치 머신','코어',1,'decline_crunch'],['바벨 · 이지바','팔',1],['케틀벨','하체',1],['철봉 · 딥 바','등',0,'assist_chin'],['복근 롤러','코어',0]];
 var GPART_HELP={'하체':'허벅지·엉덩이·종아리','가슴':'가슴 · 팔 밀기','등':'등 · 팔 당기기','어깨':'어깨 · 팔 들기','팔':'이두·삼두','코어':'배 · 허리'};
 var GGUESS=[['코어',/크런치|싯업|플랭크|복근|코어|롤러|트위스트|레그레이즈/],['하체',/레그|스쿼트|런지|힙|카프|종아리|햄|허벅|글루트|엉덩|핵|스텝/],['가슴',/체스트|가슴|펙|플라이|벤치|푸시업|크로스오버/],['등',/풀다운|로우|친업|풀업|랫|등|철봉|데드|티바/],['어깨',/숄더|어깨|레터럴|리어|밀리터리/],['팔',/컬|이두|삼두|트라이|푸시다운|킥백|암|딥|바벨/]];
 function guessGear(nm){
@@ -1423,13 +1441,21 @@ function gearHints(g){
   hit.forEach(function(x){var on=D.gearOn.indexOf(x.id)>=0;h+='<div class="notice undo"><span>'+(on?'<b>'+esc(x.n)+'</b>은(는) 이미 목록에 켜져 있어요':'<b>'+esc(x.n)+'</b>이(가) 목록에 있어요')+'</span>'+(on?'':'<button class="pill" data-act="gon" data-g="'+x.id+'">목록에서 켜기</button>')+'</div>'});
   return h;
 }
+function shapeGrid(g){
+  return '<div class="gshapes">'+SHAPES.map(function(x){return '<button data-act="gshape" data-k="'+x[0]+'" aria-pressed="'+(g.shape===x[0])+'"><span class="sv">'+sceneSvg(x[0],0)+'</span><small>'+x[1]+'</small></button>'}).join('')+'</div>';
+}
 function gearSecs(){
   var g=S.newGear,h='';
   h+=gearHints(g);
-  if(g.nm.trim().length<1)return h;
-  h+='<div><h3 style="margin-bottom:6px">② 어느 부위를 쓰는 기구예요?'+(g.auto&&g.auto.part&&g.part?' <span class="tg on">자동</span>':'')+'</h3><div class="gparts">'+CPARTS.map(function(k){return '<button data-act="gpart" data-v="'+k+'" aria-pressed="'+(g.part===k)+'"><b>'+k+'</b><small>'+GPART_HELP[k]+'</small></button>'}).join('')+'</div></div>';
+  if(!g.nm.trim()&&!g.photo)return h;
+  if(g.photo||g.showShapes){
+    h+='<div><h3 style="margin-bottom:4px">사진 속 기구와 가장 비슷한 모양을 골라요'+(g.auto&&g.auto.shape&&g.shape?' <span class="tg on">자동</span>':'')+'</h3><p class="small muted" style="margin-bottom:8px">고른 모양대로 그림·사용법·쓰는 근육이 정해져요. 잘 모르겠으면 비워 두세요.</p>'+shapeGrid(g)+'</div>';
+  }else{
+    h+='<button class="link" data-act="gshow" style="text-align:left">기구 그림 모양 고르기 (선택) ›</button>';
+  }
+  h+='<div><h3 style="margin-bottom:6px">어느 부위를 쓰는 기구예요?'+(g.auto&&g.auto.part&&g.part?' <span class="tg on">자동</span>':'')+'</h3><div class="gparts">'+CPARTS.map(function(k){return '<button data-act="gpart" data-v="'+k+'" aria-pressed="'+(g.part===k)+'"><b>'+k+'</b><small>'+GPART_HELP[k]+'</small></button>'}).join('')+'</div></div>';
   if(g.part){
-    h+='<div><h3 style="margin-bottom:6px">③ 무게를 직접 정하나요?'+(g.auto&&g.auto.kg?' <span class="tg on">자동</span>':'')+'</h3><div class="gparts two"><button data-act="gkg" data-v="1" aria-pressed="'+g.kg+'"><b>네, 무게를 정해요</b><small>핀을 꽂거나 원판·덤벨을 골라요</small></button><button data-act="gkg" data-v="0" aria-pressed="'+(!g.kg)+'"><b>아니요, 몸으로 해요</b><small>철봉·롤러처럼 횟수만 세요</small></button></div></div>';
+    h+='<div><h3 style="margin-bottom:6px">무게를 직접 정하나요?'+(g.auto&&g.auto.kg?' <span class="tg on">자동</span>':'')+'</h3><div class="gparts two"><button data-act="gkg" data-v="1" aria-pressed="'+g.kg+'"><b>네, 무게를 정해요</b><small>핀을 꽂거나 원판·덤벨을 골라요</small></button><button data-act="gkg" data-v="0" aria-pressed="'+(!g.kg)+'"><b>아니요, 몸으로 해요</b><small>철봉·롤러처럼 횟수만 세요</small></button></div></div>';
   }
   return h;
 }
@@ -1440,17 +1466,20 @@ function sheetAddGear(){
     h+=off.length?'<div class="chips">'+off.map(function(x){return '<button data-act="gon" data-g="'+x.id+'">+ '+x.n+'</button>'}).join('')+'</div><p class="small faint">누르면 바로 켜지고, 직접 고치지 않은 프로그램에는 자동으로 들어가요.</p>':'<p class="small muted">목록에 있는 기구는 모두 켜져 있어요. 목록에 없는 기구는 "새로 만들기"에서 넣어주세요.</p>';
     return h+'<button class="btn ghost" data-act="close">닫기</button>';
   }
-  h+='<p class="small muted">기구에 적힌 이름을 적어 보세요. 부위와 무게는 이름을 보고 자동으로 골라 드려요.</p>';
-  h+='<div><h3 style="margin-bottom:6px">① 기구 이름</h3><input class="field" data-gname="1" maxlength="20" placeholder="예: 시티드 로우 머신" value="'+esc(g.nm)+'"></div>';
-  if(!g.nm.trim())h+='<div><h3 style="margin-bottom:6px" class="small muted">자주 있는 기구 · 누르면 바로 채워져요</h3><div class="chips">'+GPRESETS.map(function(x,i){return '<button data-act="gpreset" data-i="'+i+'">'+x[0]+'</button>'}).join('')+'</div></div>';
+  if(g.photo)h+='<div><img class="gphoto" src="'+g.photo+'" alt="내가 찍은 기구 사진"><div class="row between" style="margin-top:6px"><span class="small muted">사진은 이 폰에만 저장돼요</span><span class="row" style="gap:14px"><button class="link" data-act="gphoto" data-m="cam">다시 찍기</button><button class="link" data-act="gphoto" data-m="pick">다른 사진</button><button class="link" data-act="gphotox">지우기</button></span></div></div>';
+  else h+='<div class="gcamrow"><button class="btn sec" data-act="gphoto" data-m="cam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 찍기</button><button class="btn sec" data-act="gphoto" data-m="pick"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>앨범에서</button></div>';
+  h+='<input type="file" id="gcam" accept="image/*" capture="environment" data-slot="gphoto" hidden><input type="file" id="gpick" accept="image/*" data-slot="gphoto" hidden>';
+  h+='<p class="small muted">'+(g.photo?'아래에서 가장 비슷한 모양을 고르고, 이름은 알면 적어 주세요.':'기구 사진을 찍거나, 이름을 적어 보세요. 모양·부위·무게는 최대한 자동으로 골라 드려요.')+'</p>';
+  h+='<div><h3 style="margin-bottom:6px">기구 이름'+(g.photo?' <span class="small muted">(몰라도 돼요)</span>':'')+'</h3><input class="field" data-gname="1" maxlength="20" placeholder="'+(g.shape?esc(shapeLabel(g.shape)):'예: 시티드 로우 머신')+'" value="'+esc(g.nm)+'"></div>';
+  if(!g.nm.trim()&&!g.photo)h+='<div><h3 style="margin-bottom:6px" class="small muted">자주 있는 기구 · 누르면 바로 채워져요</h3><div class="chips">'+GPRESETS.map(function(x,i){return '<button data-act="gpreset" data-i="'+i+'">'+x[0]+'</button>'}).join('')+'</div></div>';
   h+='<div id="gsecs" style="display:flex;flex-direction:column;gap:12px">'+gearSecs()+'</div>';
   h+='<p class="small" id="gmsg" style="color:var(--warn)">'+esc(g.err||'')+'</p>';
-  var rdy=g.nm.trim()&&g.part;
-  return h+'<button class="btn pri" id="gsave" data-act="savegear"'+(rdy?'':' disabled')+'>'+(rdy?'내 기구로 추가':'이름을 적어 주세요')+'</button><button class="btn ghost" data-act="close">닫기</button>';
+  var rdy=(g.nm.trim()||g.photo||g.shape)&&g.part;
+  return h+'<button class="btn pri" id="gsave" data-act="savegear"'+(rdy?'':' disabled')+'>'+(rdy?'내 기구로 추가':(g.nm.trim()||g.photo?'부위를 골라 주세요':'이름을 적거나 사진을 찍어 주세요'))+'</button><button class="btn ghost" data-act="close">닫기</button>';
 }
 function sheetGearDone(){
   var d=S.gearDone,day=D.prog.filter(function(x){return x.items.some(function(i){return i.id==='x_'+d.id})})[0];
-  var h='<h2>추가했어요</h2><div class="card"><div class="nm">'+esc(d.nm)+'</div><div class="meta">'+d.part+' · '+(d.kg?'무게를 정하는 기구':'몸으로 하는 기구')+'</div></div>';
+  var h='<h2>추가했어요</h2>'+(d.photo?'<img class="gphoto" src="'+d.photo+'" alt="">':'')+'<div class="card"><div class="nm">'+esc(d.nm)+'</div><div class="meta">'+d.part+' · '+(d.kg?'무게를 정하는 기구':'몸으로 하는 기구')+(d.shape?' · '+shapeLabel(d.shape):'')+'</div></div>';
   h+='<ul class="small muted" style="padding-left:18px;display:flex;flex-direction:column;gap:6px"><li>프로그램의 <b>'+(day?day.name:'첫째 날')+'</b>에 넣었어요. 순서는 운동 목록에서 끌어서 바꿀 수 있어요.</li>'+(d.kg?'<li>처음엔 가벼운 무게로 시작해요. 운동 중 + − 로 맞추면 다음에도 그 무게예요.</li>':'<li>횟수만 기록해요.</li>')+'<li>잘못 추가했으면 "내 기구"에서 지울 수 있어요.</li></ul>';
   h+=memoField(d.id);
   return h+'<button class="btn pri" data-act="close">완료</button>';
@@ -1596,19 +1625,23 @@ document.addEventListener('click',function(ev){
   else if(a==='rundo'){var u=S.undo;if(u){var ud=D.prog[u.day];ud.items.splice(Math.min(u.i,ud.items.length),0,u.it);S.undo=null;save();render()}}
   else if(a==='gearinfo'){S.delGear=null;openSheet(sheetGear(t.dataset.g))}
   else if(a==='savememo'){var inp=document.getElementById('f-memo'),gid=t.dataset.g,val=(inp&&inp.value||'').trim().slice(0,80);if(val)D.memos[gid]=val;else delete D.memos[gid];save();closeSheet();render();toast(val?'세팅 메모를 저장했어요':'메모를 지웠어요')}
-  else if(a==='addgear'){S.newGear={tab:'custom',nm:'',part:null,kg:true,err:'',auto:{part:false,kg:false}};openSheet(sheetAddGear())}
-  else if(a==='gpreset'){var gp=GPRESETS[+t.dataset.i];S.newGear.nm=gp[0];S.newGear.part=gp[1];S.newGear.kg=!!gp[2];S.newGear.auto={part:true,kg:true};S.newGear.err='';openSheet(sheetAddGear())}
+  else if(a==='addgear'){S.newGear={tab:'custom',nm:'',part:null,kg:true,err:'',photo:null,shape:null,showShapes:false,auto:{part:false,kg:false,shape:false}};openSheet(sheetAddGear())}
+  else if(a==='gphoto'){var gi=document.getElementById(t.dataset.m==='cam'?'gcam':'gpick');if(gi)gi.click()}
+  else if(a==='gphotox'){S.newGear.photo=null;openSheet(sheetAddGear())}
+  else if(a==='gshow'){S.newGear.showShapes=true;openSheet(sheetAddGear())}
+  else if(a==='gshape'){var ng3=S.newGear,sk=t.dataset.k;if(ng3.shape===sk){ng3.shape=null}else{ng3.shape=sk;var bs2=LIB[sk];ng3.part=bs2.part;ng3.kg=bs2.step>0;ng3.auto.part=true;ng3.auto.kg=true}ng3.auto.shape=false;ng3.err='';openSheet(sheetAddGear())}
+  else if(a==='gpreset'){var gp=GPRESETS[+t.dataset.i];S.newGear.nm=gp[0];S.newGear.part=gp[1];S.newGear.kg=!!gp[2];S.newGear.shape=gp[3]||null;S.newGear.auto={part:true,kg:true,shape:!!gp[3]};S.newGear.err='';openSheet(sheetAddGear())}
   else if(a==='gtab'){S.newGear.tab=t.dataset.v;openSheet(sheetAddGear())}
   else if(a==='gon'){var gx=t.dataset.g;if(D.gearOn.indexOf(gx)<0)D.gearOn.push(gx);var rf=refreshProg();save();openSheet(sheetAddGear());render();toast(GMAP[gx].n+'을(를) 켰어요'+(rf?' · 프로그램에 반영했어요':' · 직접 고친 프로그램은 그대로예요'))}
   else if(a==='gpart'){S.newGear.part=t.dataset.v;S.newGear.auto.part=false;S.newGear.err='';openSheet(sheetAddGear())}
   else if(a==='gkg'){S.newGear.kg=t.dataset.v==='1';S.newGear.auto.kg=false;S.newGear.kgSet=true;openSheet(sheetAddGear())}
   else if(a==='savegear'){
-    var ng=S.newGear,nm2=ng.nm.trim().replace(/\s+/g,' ');
-    if(!nm2||!ng.part)return;
+    var ng=S.newGear,nm2=ng.nm.trim().replace(/\s+/g,' ')||(ng.shape?shapeLabel(ng.shape):'내 기구 '+(D.extraGear.length+1));
+    if(!ng.part)return;
     var dup=GEAR.some(function(x){return x.n.replace(/\s/g,'')===nm2.replace(/\s/g,'')})||D.extraGear.some(function(x){return !x.gone&&x.nm.replace(/\s/g,'')===nm2.replace(/\s/g,'')});
     if(dup){ng.err='같은 이름의 기구가 이미 있어요. 목록에 있으면 위에서 켜주세요';openSheet(sheetAddGear());return}
     var cid='c'+Date.now().toString(36);
-    D.extraGear.push({id:cid,nm:nm2,part:ng.part,kg:!!ng.kg});D.gearOn.push(cid);regCustom();addCustomToProg('x_'+cid);save();S.gearCat='내 기구';S.gearDone={id:cid,nm:nm2,part:ng.part,kg:!!ng.kg};render();openSheet(sheetGearDone());
+    D.extraGear.push({id:cid,nm:nm2,part:ng.part,kg:!!ng.kg,shape:ng.shape||null,photo:ng.photo||null});D.gearOn.push(cid);regCustom();addCustomToProg('x_'+cid);save();S.gearCat='내 기구';S.gearDone={id:cid,nm:nm2,part:ng.part,kg:!!ng.kg,photo:ng.photo||null,shape:ng.shape||null};render();openSheet(sheetGearDone());
   }
   else if(a==='gdel'){S.delGear=t.dataset.g;openSheet(sheetGear(t.dataset.g))}
   else if(a==='gdelno'){S.delGear=null;openSheet(sheetGear(t.dataset.g))}
@@ -1671,16 +1704,22 @@ document.addEventListener('click',function(ev){
 document.addEventListener('change',function(ev){var inp=ev.target;
   if(inp.dataset&&inp.dataset.bdate){if(!inp.value||inp.value>ymd())return;S.bd.d=inp.value;var be2=bodyOn(inp.value);if(be2)S.bd.kg=fmtKg(be2.kg);S.bd.del=false;S.bd.err='';openSheet(sheetBody());return}
 if(!inp.dataset||!inp.dataset.slot||!inp.files||!inp.files[0])return;
+  if(inp.dataset.slot==='gphoto'){var gf=inp.files[0];shrinkPhoto(gf,function(url){if(!url){toast('사진을 읽지 못했어요. 다른 사진으로 해 주세요');return}var ng4=S.newGear;if(!ng4)return;ng4.photo=url;ng4.showShapes=true;openSheet(sheetAddGear())});return}
   if(inp.dataset.slot==='import'){var fr=new FileReader();fr.onload=function(){try{var o=JSON.parse(fr.result);if(!o||o.v!==1||!Array.isArray(o.history))throw 0;D=o;ensureData();regCustom();if(!Array.isArray(D.prog))D.prog=generate(D.settings);save();closeSheet();S.screen='home';S.tab='today';render();toast('백업을 불러왔어요 · 운동 '+D.history.length+'회')}catch(e){toast('짐코치 백업 파일이 아니에요')}};fr.readAsText(inp.files[0]);return}
   });
 document.addEventListener('input',function(ev){var el=ev.target;
   if(el.dataset&&el.dataset.gname){
     var ng2=S.newGear,wasEmpty=!ng2.nm.trim();ng2.nm=el.value;ng2.err='';
-    var gs=guessGear(ng2.nm);
-    if(ng2.nm.trim()){if(ng2.auto.part||!ng2.part){if(gs.part){ng2.part=gs.part;ng2.auto.part=true}else if(ng2.auto.part){ng2.part=null}}if(ng2.auto.kg||ng2.kgSet!==true){ng2.kg=gs.kg;ng2.auto.kg=true}}
-    if(wasEmpty!==!ng2.nm.trim()){openSheet(sheetAddGear());var ni=layer.querySelector('[data-gname]');if(ni){ni.focus();try{ni.setSelectionRange(ni.value.length,ni.value.length)}catch(e){}}return}
+    var gs=guessGear(ng2.nm),gsh=guessShape(ng2.nm);
+    if(ng2.nm.trim()){
+      if(!ng2.shape||ng2.auto.shape){if(gsh){ng2.shape=gsh;ng2.auto.shape=true}else if(ng2.auto.shape){ng2.shape=null;ng2.auto.shape=false}}
+      var bs3=ng2.shape&&LIB[ng2.shape];
+      if(ng2.auto.part||!ng2.part){var pp=bs3?bs3.part:gs.part;if(pp){ng2.part=pp;ng2.auto.part=true}else if(ng2.auto.part){ng2.part=null}}
+      if(ng2.auto.kg||ng2.kgSet!==true){ng2.kg=bs3?bs3.step>0:gs.kg;ng2.auto.kg=true}
+    }
+    if(wasEmpty!==!ng2.nm.trim()&&!ng2.photo){openSheet(sheetAddGear());var ni=layer.querySelector('[data-gname]');if(ni){ni.focus();try{ni.setSelectionRange(ni.value.length,ni.value.length)}catch(e){}}return}
     var gx2=document.getElementById('gsecs');if(gx2)gx2.innerHTML=gearSecs();
-    var gb=document.getElementById('gsave');if(gb){var rdy=!!(ng2.nm.trim()&&ng2.part);gb.disabled=!rdy;gb.textContent=rdy?'내 기구로 추가':(ng2.nm.trim()?'부위를 골라 주세요':'이름을 적어 주세요')}
+    var gb=document.getElementById('gsave');if(gb){var rdy=!!((ng2.nm.trim()||ng2.photo||ng2.shape)&&ng2.part);gb.disabled=!rdy;gb.textContent=rdy?'내 기구로 추가':(ng2.nm.trim()?'부위를 골라 주세요':'이름을 적거나 사진을 찍어 주세요')}
     var gm=document.getElementById('gmsg');if(gm)gm.textContent='';return
   }
   if(el.dataset&&(el.dataset.bw||el.dataset.bh)){if(el.dataset.bw)S.bd.kg=el.value;else S.bd.h=el.value;S.bd.err='';var bm=document.getElementById('bmi-box');if(bm)bm.innerHTML=bmiBox(parseNum(S.bd.kg),parseNum(S.bd.h));var bg=document.getElementById('bmsg');if(bg)bg.textContent='';return}
