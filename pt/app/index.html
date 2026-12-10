@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
 p{margin:0}
-.app{max-width:440px;margin:0 auto;height:calc(100dvh - var(--dock) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
+.app{max-width:440px;margin:0 auto;height:calc(100dvh - var(--dock) - env(safe-area-inset-top,0px));display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
 .app.full{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .scene{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .grow{flex:1;min-height:0}
@@ -77,7 +77,7 @@ h3{font-size:15px;margin:0;font-weight:600}
 .day.today{background:var(--surface-2)} .day.today .m{background:var(--accent)} .day.done .m{background:var(--good)} .day.plan .m{background:var(--faint)}
 
 /* 인체도 */
-.bodies{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:6px;align-items:stretch;justify-items:center;min-height:0;overflow:hidden}
+.bodies{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:6px;align-items:stretch;justify-items:center;min-height:0;overflow:hidden;contain:size}
 .bodies svg{height:100%;width:auto;max-width:100%;min-height:0;display:block}
 .legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--muted)}
 .dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
@@ -397,6 +397,8 @@ function regCustom(){
 function ensureData(){
   if(!Array.isArray(D.gearOn))D.gearOn=[];
   if(!Array.isArray(D.extraGear))D.extraGear=[];
+  var gk={};GEAR.forEach(function(g){gk[g.id]=1});D.extraGear.forEach(function(g){gk[g.id]=1});D.gearOn=D.gearOn.filter(function(x){return gk[x]});
+  var stripN=function(pr){(pr||[]).forEach(function(d){var n=d.items.length;d.items=d.items.filter(function(i){return String(i.id).indexOf('n_')!==0});if(d.items.length!==n)d.changed=true})};stripN(D.prog);(D.places||[]).forEach(function(pl){stripN(pl.prog);if(pl.gearOn)pl.gearOn=pl.gearOn.filter(function(x){return gk[x]})});
   D.memos=D.memos||{};D.weights=D.weights||{};if(!D.warmup)D.warmup={id:'',min:5};
   if(!D.stretch)D.stretch={start:true,end:true};
   D.extraGear.forEach(function(g){if(g.photo)delete g.photo});
@@ -466,7 +468,7 @@ function delCustom(gid){
   if(used)g.gone=true;else{D.extraGear=D.extraGear.filter(function(x){return x.id!==gid});delete D.weights[xid]}
   regCustom();
 }
-var VER='0.8.4';
+var VER='0.8.5';
 var KEY='gymcoach-v1',RECK=['가슴','어깨','팔','코어','하체 앞','등','엉덩이','햄스트링'];
 function blank(){return {v:1,onboarded:false,settings:{freq:3,goal:'근력',caution:[],minutes:45},exp:'처음',gearOn:GEAR.map(function(g){return g.id}),prog:null,memos:{},extraGear:[],history:[],weights:{},nextDay:0,places:[{id:'p1',name:'내 헬스장'}],placeId:'p1',chinSplit:1,body:{h:null,log:[]}}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -953,22 +955,9 @@ sceneSvg=function(id,t,ph){
 var EXM={bw_squat:'mat',superman:'mat',goblet:'db',db_rdl:'db',db_lateral:'db',glute_br:'mat',pushup:'mat',plank:'mat',deadbug:'mat',rear_delt:'pec_deck',decline_crunch:'decline',cable_row:'cable_row'};
 var GEARM={cable:'cable_row',db:'db',bench:'bench',smith:'smith',treadmill:'treadmill',stairs:'stairs',bike:'bike',back_ext:'back_ext',decline:'decline'};
 
-// ===== 기구 총정리(네이버 블로그 '헬스장 운동 기구 이름 총정리') 반영: 모양이 비슷한 기존 운동을 따라 하는 기구들 =====
-var MORE_GEAR=[
-  ['lat_raise','레터럴 레이즈 머신','어깨·팔','sh_press'],['preacher','프리처 컬 머신','어깨·팔','arm_curl'],['tri_ext','트라이셉스 익스텐션 머신','어깨·팔','pushdown'],['oh_tri','오버헤드 트라이셉스 머신','어깨·팔','pushdown'],
-  ['dips_m','딥스 머신','가슴','pushdown'],['dip_ast','어시스트 딥스','가슴','assist_chin'],['dec_press','디클라인 벤치 프레스 머신','가슴','chest_press'],['bench_m','벤치 프레스 머신','가슴','chest_press'],
-  ['high_row','하이 로우 머신','등','lat_pd'],['low_row','로우 로우 머신','등','tbar'],['seat_row','시티드 로우 머신','등','cable_row'],['arm_lat','원 암 랫 풀다운 머신','등','lat_pd'],['arm_row','원 암 시티드 로우 머신','등','cable_row'],['arm_hrow','원 암 하이로우 머신','등','lat_pd'],
-  ['hack','핵 스쿼트 머신','하체','lp_45'],['monster','몬스터 글루트 머신','하체','hip_abd'],['st_abd','스탠딩 힙 어브덕션 머신','하체','total_hip'],['hip_ext','힙 익스텐션 머신','하체','total_hip'],['ly_hip','라잉 힙 익스텐션 머신','하체','total_hip'],['hip_glute','힙 글루트 머신','하체','total_hip'],['hip_thr','힙 쓰러스트 머신','하체','lp_pin'],
-  ['calf_seat','시티드 카프 레이즈 머신','하체','lp_pin'],['calf_st','카프 레이즈 머신','하체','lp_pin'],['calf_ext','카프 익스텐션 머신','하체','lp_pin'],['ly_curl','라잉 레그 컬 머신','하체','leg_curl'],
-  ['crunch_m','크런치 머신','기타','decline_crunch'],['ly_crunch','라잉 크런치 머신','기타','decline_crunch'],['rev_hyper','리버스 하이퍼 머신','기타','back_ext'],
-  ['ellip','엘립티컬 머신','유산소',null,'treadmill'],['rower','로잉 머신','유산소',null,'bike']
-];
-MORE_GEAR.forEach(function(r){var g={id:r[0],n:r[1],cat:r[2]};GEAR.push(g);GMAP[g.id]=g;
-  if(r[4]){GEARM[g.id]=r[4];return}
-  var bs=LIB[r[3]],k='n_'+r[0];if(!bs)return;
-  LIB[k]={id:k,n:r[1],part:bs.part,rec:bs.rec,gear:r[0],step:bs.step,reps:bs.reps.slice(),lvl:bs.lvl,cau:(bs.cau||[]).slice(),tips:bs.tips,m:(bs.m||[]).slice(),scene:r[3]};
-  EXM[k]=machFor(bs);if(WSTART[r[3]]!=null)WSTART[k]=WSTART[r[3]];
-});
+// ===== 기구 총정리(네이버 블로그)에서 모양이 같은 기구는 가장 평범한 기구 하나로 합치고, 이름만 「같은 모양」으로 보여줌 =====
+var ALSO={sh_press:['레터럴 레이즈 머신'],arm_curl:['프리처 컬 머신'],cable:['시티드 로우 머신','원 암 시티드 로우 머신','트라이셉스 익스텐션 머신','오버헤드 트라이셉스 머신','딥스 머신'],lat_pd:['하이 로우 머신','원 암 랫 풀다운 머신','원 암 하이로우 머신'],tbar:['로우 로우 머신'],chest_press:['벤치 프레스 머신','디클라인 벤치 프레스 머신'],chin_ast:['어시스트 딥스'],lp_45:['핵 스쿼트 머신'],hip_abd:['몬스터 글루트 머신'],total_hip:['스탠딩 힙 어브덕션 머신','힙 익스텐션 머신','라잉 힙 익스텐션 머신','힙 글루트 머신'],lp_pin:['힙 쓰러스트 머신','시티드 카프 레이즈 머신','카프 레이즈 머신','카프 익스텐션 머신'],leg_curl:['라잉 레그 컬 머신'],decline:['크런치 머신','라잉 크런치 머신'],back_ext:['리버스 하이퍼 머신'],treadmill:['엘립티컬 머신'],bike:['로잉 머신']};
+GEAR.forEach(function(g){if(ALSO[g.id])g.also=ALSO[g.id]});
 function machFor(e){return e.custom?(e.scene&&LIB[e.scene]?machFor(LIB[e.scene]):'custom'):EXM[e.id]||(MACH[e.id]?e.id:GEARM[e.gear]||'mat')}
 function machSvg(key,label,t){var f=MACH[key]||MACH.mat;return '<svg viewBox="0 0 160 140" role="img" aria-label="'+esc(label||'')+' 기구 그림">'+f(t||0)+'</svg>'}
 // 기구 그림을 누르면 움직임 재생 / 다시 누르면 멈춤
@@ -1393,7 +1382,7 @@ function vGear(){
     if(!list.length)return;
     h+='<div class="gh">'+c+'</div>';
     list.forEach(function(g){var u=usesOf(g.id),on=D.gearOn.indexOf(g.id)>=0;
-      h+='<div class="gr"><button class="gi" data-act="gearinfo" data-g="'+g.id+'">'+gthumb(g)+'<span style="min-width:0"><span class="gn">'+esc(g.n)+'</span><br><span class="gm">'+(on?(u.length?'운동 '+u.length+'가지':'사용 중'):'없음')+(D.memos[g.id]?' · 메모':'')+'</span></span></button>'
+      h+='<div class="gr"><button class="gi" data-act="gearinfo" data-g="'+g.id+'">'+gthumb(g)+'<span style="min-width:0"><span class="gn">'+esc(g.n)+'</span><br><span class="gm">'+(on?(u.length?'운동 '+u.length+'가지':'사용 중'):'없음')+(D.memos[g.id]?' · 메모':'')+'</span>'+(g.also?'<br><span class="gm">같은 모양: '+esc(g.also.join(' · '))+'</span>':'')+'</span></button>'
         +(g.custom?'<button class="gx" data-act="gdel" data-g="'+g.id+'" aria-label="'+esc(g.n)+' 삭제">✕</button>':'')
         +'<button class="sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+esc(g.n)+' 사용" data-act="gtoggle" data-g="'+g.id+'"><i></i></button></div>'});
   });
@@ -1414,6 +1403,7 @@ function sheetGear(gid){
   if(u.length)h+='<div style="height:min(46vh,340px);display:flex">'+placard(u[0],false)+'</div>';
   else if(GMETA['g_'+gid])h+='<div style="height:min(56vh,420px);display:flex;flex-direction:column">'+placard('g_'+gid,true)+'</div>';
   else h+='<div class="plac" style="padding:12px;max-height:40vh">'+gthumb(g).replace('class="thumb"','class="thumb" style="width:100%;height:auto;aspect-ratio:8/7"')+'</div>';
+  if(g.also)h+='<p class="small muted" style="margin:0">같은 모양이라 이 기구 하나로 합쳤어요: '+esc(g.also.join(' · '))+'</p>';
   h+=memoField(gid);
   var on=D.gearOn.indexOf(gid)>=0;h+='<button class="btn ghost sm" data-act="gtoggle" data-g="'+gid+'">'+(on?'이 장소에 없는 기구로 표시':'이 장소에 있는 기구로 표시')+'</button>';
   if(u.length)h+='<div><h3 style="margin-bottom:6px">이 기구로 하는 운동</h3><div class="chips">'+u.map(function(k){return '<button data-act="exinfo" data-id="'+k+'">'+LIB[k].n+'</button>'}).join('')+'</div></div>';
@@ -1479,7 +1469,7 @@ function guessGear(nm){
 function gearHints(g){
   var t=g.nm.replace(/\s/g,''),h='';
   if(t.length<2)return '';
-  var hit=GEAR.filter(function(x){var n=x.n.replace(/\s/g,'');return n.indexOf(t)>=0||t.indexOf(n.split('(')[0])>=0&&n.split('(')[0].length>=3}).slice(0,3);
+  var hit=GEAR.filter(function(x){var n=x.n.replace(/\s/g,'');return n.indexOf(t)>=0||t.indexOf(n.split('(')[0])>=0&&n.split('(')[0].length>=3||(x.also||[]).some(function(a2){a2=a2.replace(/\s/g,'');return a2.indexOf(t)>=0||(t.length>=4&&t.indexOf(a2)>=0)})}).slice(0,3);
   hit.forEach(function(x){var on=D.gearOn.indexOf(x.id)>=0;h+='<div class="notice undo"><span>'+(on?'<b>'+esc(x.n)+'</b>은(는) 이미 목록에 켜져 있어요':'<b>'+esc(x.n)+'</b>이(가) 목록에 있어요')+'</span>'+(on?'':'<button class="pill" data-act="gon" data-g="'+x.id+'">목록에서 켜기</button>')+'</div>'});
   return h;
 }
@@ -1532,6 +1522,9 @@ function toast(msg){var t=document.createElement('div');t.className='toast';t.te
 
 // ===== 렌더 =====
 var FULL=['onb','place','check','preview','work','rest','done'];
+function fitDock(){try{var h=dock.hidden?0:Math.ceil(dock.getBoundingClientRect().height);document.documentElement.style.setProperty('--dock',h+'px')}catch(e){}}
+if(window.ResizeObserver){try{new ResizeObserver(fitDock).observe(document.getElementById('dock')||document.body)}catch(e){}}
+window.addEventListener('resize',fitDock);
 function render(){
   uid=0;REC=computeRec();
   var full=FULL.indexOf(S.screen)>=0,v;
@@ -1544,6 +1537,7 @@ function render(){
   if(keep.length){var els=app.querySelectorAll('.scroll');keep.forEach(function(st,i){if(els[i])els[i].scrollTop=st})}
   render.last=key;
   dock.hidden=full;
+  fitDock();
   if(!full)dock.innerHTML='<nav class="tabs" aria-label="메뉴">'+tab('today','오늘',I.today)+tab('rec','기록',I.rec)+tab('me','내 정보',I.me)+'</nav><div class="ad" role="complementary" aria-label="광고"><b>AD</b>광고 자리 (테스트 버전) · 운동 중에는 나오지 않아요</div>';
 }
 function tab(k,label,ico){return '<button data-act="tab" data-k="'+k+'" aria-current="'+(S.tab===k&&S.screen==='home'?'page':'false')+'">'+ico+label+'</button>'}
