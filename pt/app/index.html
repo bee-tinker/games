@@ -466,7 +466,7 @@ function delCustom(gid){
   if(used)g.gone=true;else{D.extraGear=D.extraGear.filter(function(x){return x.id!==gid});delete D.weights[xid]}
   regCustom();
 }
-var VER='0.8.3';
+var VER='0.8.4';
 var KEY='gymcoach-v1',RECK=['가슴','어깨','팔','코어','하체 앞','등','엉덩이','햄스트링'];
 function blank(){return {v:1,onboarded:false,settings:{freq:3,goal:'근력',caution:[],minutes:45},exp:'처음',gearOn:GEAR.map(function(g){return g.id}),prog:null,memos:{},extraGear:[],history:[],weights:{},nextDay:0,places:[{id:'p1',name:'내 헬스장'}],placeId:'p1',chinSplit:1,body:{h:null,log:[]}}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -952,6 +952,23 @@ sceneSvg=function(id,t,ph){
 };
 var EXM={bw_squat:'mat',superman:'mat',goblet:'db',db_rdl:'db',db_lateral:'db',glute_br:'mat',pushup:'mat',plank:'mat',deadbug:'mat',rear_delt:'pec_deck',decline_crunch:'decline',cable_row:'cable_row'};
 var GEARM={cable:'cable_row',db:'db',bench:'bench',smith:'smith',treadmill:'treadmill',stairs:'stairs',bike:'bike',back_ext:'back_ext',decline:'decline'};
+
+// ===== 기구 총정리(네이버 블로그 '헬스장 운동 기구 이름 총정리') 반영: 모양이 비슷한 기존 운동을 따라 하는 기구들 =====
+var MORE_GEAR=[
+  ['lat_raise','레터럴 레이즈 머신','어깨·팔','sh_press'],['preacher','프리처 컬 머신','어깨·팔','arm_curl'],['tri_ext','트라이셉스 익스텐션 머신','어깨·팔','pushdown'],['oh_tri','오버헤드 트라이셉스 머신','어깨·팔','pushdown'],
+  ['dips_m','딥스 머신','가슴','pushdown'],['dip_ast','어시스트 딥스','가슴','assist_chin'],['dec_press','디클라인 벤치 프레스 머신','가슴','chest_press'],['bench_m','벤치 프레스 머신','가슴','chest_press'],
+  ['high_row','하이 로우 머신','등','lat_pd'],['low_row','로우 로우 머신','등','tbar'],['seat_row','시티드 로우 머신','등','cable_row'],['arm_lat','원 암 랫 풀다운 머신','등','lat_pd'],['arm_row','원 암 시티드 로우 머신','등','cable_row'],['arm_hrow','원 암 하이로우 머신','등','lat_pd'],
+  ['hack','핵 스쿼트 머신','하체','lp_45'],['monster','몬스터 글루트 머신','하체','hip_abd'],['st_abd','스탠딩 힙 어브덕션 머신','하체','total_hip'],['hip_ext','힙 익스텐션 머신','하체','total_hip'],['ly_hip','라잉 힙 익스텐션 머신','하체','total_hip'],['hip_glute','힙 글루트 머신','하체','total_hip'],['hip_thr','힙 쓰러스트 머신','하체','lp_pin'],
+  ['calf_seat','시티드 카프 레이즈 머신','하체','lp_pin'],['calf_st','카프 레이즈 머신','하체','lp_pin'],['calf_ext','카프 익스텐션 머신','하체','lp_pin'],['ly_curl','라잉 레그 컬 머신','하체','leg_curl'],
+  ['crunch_m','크런치 머신','기타','decline_crunch'],['ly_crunch','라잉 크런치 머신','기타','decline_crunch'],['rev_hyper','리버스 하이퍼 머신','기타','back_ext'],
+  ['ellip','엘립티컬 머신','유산소',null,'treadmill'],['rower','로잉 머신','유산소',null,'bike']
+];
+MORE_GEAR.forEach(function(r){var g={id:r[0],n:r[1],cat:r[2]};GEAR.push(g);GMAP[g.id]=g;
+  if(r[4]){GEARM[g.id]=r[4];return}
+  var bs=LIB[r[3]],k='n_'+r[0];if(!bs)return;
+  LIB[k]={id:k,n:r[1],part:bs.part,rec:bs.rec,gear:r[0],step:bs.step,reps:bs.reps.slice(),lvl:bs.lvl,cau:(bs.cau||[]).slice(),tips:bs.tips,m:(bs.m||[]).slice(),scene:r[3]};
+  EXM[k]=machFor(bs);if(WSTART[r[3]]!=null)WSTART[k]=WSTART[r[3]];
+});
 function machFor(e){return e.custom?(e.scene&&LIB[e.scene]?machFor(LIB[e.scene]):'custom'):EXM[e.id]||(MACH[e.id]?e.id:GEARM[e.gear]||'mat')}
 function machSvg(key,label,t){var f=MACH[key]||MACH.mat;return '<svg viewBox="0 0 160 140" role="img" aria-label="'+esc(label||'')+' 기구 그림">'+f(t||0)+'</svg>'}
 // 기구 그림을 누르면 움직임 재생 / 다시 누르면 멈춤
