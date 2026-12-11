@@ -27,13 +27,14 @@
   color-scheme:dark;
 }
 html,body{height:100%}
-body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;padding-top:env(safe-area-inset-top,0px);margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-text);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
 p{margin:0}
+.field,input,textarea{-webkit-user-select:text;user-select:text}
 .app{max-width:440px;margin:0 auto;flex:1 1 auto;width:100%;min-height:0;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px}
 .app.full{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .scene{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
@@ -110,7 +111,7 @@ h3{font-size:15px;margin:0;font-weight:600}
 .undo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .thumb{width:40px;height:40px;border-radius:10px;background:#0b0c0e;display:grid;place-items:center;overflow:hidden;padding:3px}
 .thumb svg{width:100%;height:100%}
-.restimg{flex:1 1 0;min-height:80px;position:relative;background:#0b0c0e;border-radius:12px;overflow:hidden}.restimg svg{position:absolute;inset:0;width:100%;height:100%}
+.restimg{flex:1 1 0;min-height:80px;position:relative;background:#0b0c0e;border-radius:12px;overflow:hidden}.restimg svg{position:absolute;inset:0;width:100%;height:100%}.restimg .mbox{position:absolute;inset:0;display:block}.restimg .mhint{position:absolute;right:8px;bottom:6px;font-size:11px;color:var(--muted);background:rgba(0,0,0,.55);padding:2px 8px;border-radius:99px}.restimg[data-play="1"] .mhint{color:var(--accent)}
 .bthumb{width:100px;aspect-ratio:8/7;border-radius:12px;background:#0b0c0e;overflow:hidden;display:block}.bthumb svg{width:100%;height:100%;display:block}
 .item.big{grid-template-columns:100px 1fr;gap:10px}
 .grip{width:24px}
@@ -468,7 +469,7 @@ function delCustom(gid){
   if(used)g.gone=true;else{D.extraGear=D.extraGear.filter(function(x){return x.id!==gid});delete D.weights[xid]}
   regCustom();
 }
-var VER='0.8.7';
+var VER='0.8.8';
 var KEY='gymcoach-v1',RECK=['가슴','어깨','팔','코어','하체 앞','등','엉덩이','햄스트링'];
 function blank(){return {v:1,onboarded:false,settings:{freq:3,goal:'근력',caution:[],minutes:45},exp:'처음',gearOn:GEAR.map(function(g){return g.id}),prog:null,memos:{},extraGear:[],history:[],weights:{},nextDay:0,places:[{id:'p1',name:'내 헬스장'}],placeId:'p1',chinSplit:1,body:{h:null,log:[]}}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -1124,6 +1125,7 @@ function announce(){var c=curSet();if(!c)return;say(c.e.n+(c.phase?'':', '+(c.ki
 function phaseLabel(c){return c.cardio?'워밍업 유산소':c.stretch?(c.kind==='warm'?'시작 스트레칭':'마무리 스트레칭'):''}
 function advance(feel){
   var c2=curSet();c2.done=true;c2.feel=feel;S.askFeel=false;
+  if(feel&&c2.kind==='main')S.sets.forEach(function(s){if(s.id===c2.id&&s.kind==='main')s.feel=feel});
   if(S.cur>=S.sets.length-1){S.result=finishSession();S.screen='done';keepAwake(false);say('오늘 운동 끝. 수고했어요');render();return}
   var nx=S.sets[S.cur+1];S.cur++;S.said3=false;S.active=false;S.restDing=false;
   S.restTotal=(nx.e.stretch||nx.e.cardio)?10:((c2.e.stretch||c2.e.cardio)?30:(c2.kind==='warm'?30:(nx.id!==c2.id?90:(c2.e.step?60:45))));
@@ -1185,19 +1187,19 @@ function vWork(){
     h+=dialHtml(c);
     var sl=c.phase?'':(c.kind==='warm'?'워밍업':c.no+'세트');h+=S.active?'<button class="btn pri" data-act="done">'+(sl||'')+' 완료</button>':'<button class="btn pri" data-act="setstart">'+(sl?sl+' 시작':'시작')+'</button>';
   }else{
-    h+='<h2 style="text-align:center">방금 세트, 어땠나요?</h2><div class="feel"><button data-act="feel" data-v="쉬움">쉬움<small>3회 이상 더 가능</small></button><button data-act="feel" data-v="적당">적당<small>1~2회 더 가능</small></button><button data-act="feel" data-v="힘듦">힘듦<small>더는 못 함</small></button></div>';
+    h+='<h2 style="text-align:center">이 운동, 어땠나요?</h2><p class="small muted" style="text-align:center;margin-top:-6px">다음 운동으로 넘어가기 전에 한 번만 물어봐요</p><div class="feel"><button data-act="feel" data-v="쉬움">쉬움<small>3회 이상 더 가능</small></button><button data-act="feel" data-v="적당">적당<small>1~2회 더 가능</small></button><button data-act="feel" data-v="힘듦">힘듦<small>더는 못 함</small></button></div>';
   }
   return h+'</div>';
 }
 function restLeft(){return Math.max(0,Math.ceil((S.restEnd-nowT())/1000))}
 function fmtRest(){var s=restLeft();return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function vRest(){
-  var n=curSet(),pv=S.sets[S.cur-1],left=restLeft();
-  var h='<div class="scene" style="gap:8px"><div class="top"><span class="eyebrow" style="color:var(--info)">휴식</span><span class="row" style="gap:6px">'+pauseBtn()+voiceBtn()+'</span></div>'+pausedBanner();
+  var n=curSet(),pv=S.sets[S.cur-1],left=restLeft(),remain=S.sets.filter(function(x){return !x.done}).length,mainsN=n?S.sets.filter(function(x){return x.id===n.id&&x.kind==='main'}).length:0;
+  var h='<div class="scene" style="gap:8px"><div class="top"><span class="eyebrow" style="color:var(--info)">휴식 · 남은 세트 <b class="num">'+remain+'</b>개</span><span class="row" style="gap:6px">'+pauseBtn()+voiceBtn()+'</span></div>'+pausedBanner();
   h+='<div class="grow" style="display:flex;flex-direction:column;gap:10px;min-height:0">';
   h+='<div class="row" style="justify-content:center;gap:16px"><div class="ring" style="width:min(96px,26vw)"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="var(--info)" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.9" stroke-dashoffset="'+(552.9*(1-left/S.restTotal)).toFixed(1)+'"/></svg><div class="t"><span class="v" id="rt" style="color:var(--info);font-size:28px">'+fmtRest()+'</span><span class="small muted" style="font-size:11px">숨 고르기</span></div></div>';
   h+='<div class="btns" style="flex-direction:column;gap:8px;width:120px"><button class="btn sec sm" data-act="rest" data-d="-30">−30초</button><button class="btn sec sm" data-act="rest" data-d="30">+30초</button></div></div>';
-  if(n)h+='<div class="card" style="display:flex;flex-direction:column;gap:6px;padding:10px;flex:1 1 0;min-height:0"><div class="row between"><div class="nm">'+n.e.n+'</div><div class="small muted">다음 · '+(n.phase?phaseLabel(n):n.kind==='warm'?'워밍업 '+n.no:n.no+'세트')+'</div></div><div class="restimg">'+sceneSvg(n.id,0)+'</div>'+(n.phase?'':'<div class="compact">'+dialHtml(n)+'</div>')+'</div>';
+  if(n)h+='<div class="card" style="display:flex;flex-direction:column;gap:6px;padding:10px;flex:1 1 0;min-height:0"><div class="row between"><div class="nm">'+n.e.n+'</div><div class="small muted">다음 · '+(n.phase?phaseLabel(n):n.kind==='warm'?'워밍업 '+n.no:n.no+'/'+mainsN+'세트')+'</div></div><button class="restimg" data-act="mplay" data-ex="'+n.id+'" data-mach="'+machFor(n.e)+'" data-label="'+esc(n.e.n)+'" data-play="'+(reduceMotion?'0':'1')+'" aria-label="'+esc(n.e.n)+' 움직임 보기"><span class="mbox">'+sceneSvg(n.id,0)+'</span><span class="mhint">'+(reduceMotion?'▶ 눌러서 움직임 보기':'■ 눌러서 멈추기')+'</span></button><div class="row" style="justify-content:center;gap:24px"><button class="link" data-act="exinfo" data-id="'+n.id+'">사용법</button><button class="link" data-act="talt">다른 운동으로 · 건너뛰기</button></div>'+(n.phase?'':'<div class="compact">'+dialHtml(n)+'</div>')+'</div>';
   if(pv&&pv.e.gear)h+='<label class="memo" style="flex-direction:column;gap:4px"><b>세팅 메모 · '+esc(pv.e.n)+'</b><input class="field" style="padding:8px 10px" data-rmemo="'+pv.e.gear+'" maxlength="80" placeholder="예: 의자 4번, 등받이 2칸" value="'+esc(D.memos[pv.e.gear]||'')+'"></label>';
   return h+'</div><div class="bottom"><button class="btn pri" data-act="skip">휴식 끝내기</button></div></div>';
 }
@@ -1433,7 +1435,7 @@ function sheetPick(mode,i){
   if(mode==='add')h+='<div class="chips">'+parts.map(function(p){return '<button data-act="afilter" data-v="'+p+'" aria-pressed="'+(S.addFilter===p)+'">'+p+'</button>'}).join('')+'</div>';
   h+='<div class="alt">'+(list.length?'':'<p class="small muted">더 고를 운동이 없어요.</p>');
   list.forEach(function(k){var e=LIB[k],warn=e.cau.filter(function(c){return cauOf(D.settings).indexOf(c)>=0});h+='<button class="altrow" data-act="pick" data-mode="'+mode+'" data-i="'+(i==null?'':i)+'" data-id="'+k+'">'+thumb(e)+'<span><span class="nm">'+e.n+'</span><br><span class="meta">'+e.m.map(function(x){return MN[x]}).join(' · ')+(e.lvl===2?' · 7주차 이후':'')+'</span>'+(warn.length?'<br><span class="note">'+warn.join(', ')+'에 부담</span>':'')+'</span></button>'});
-  return h+'</div><button class="btn ghost" data-act="close">닫기</button>';
+  return h+'</div>'+(mode==='today'?'<button class="btn sec" data-act="skipex" style="color:var(--bad)">이 운동 건너뛰기 (오늘만)</button>':'')+'<button class="btn ghost" data-act="close">닫기</button>';
 }
 function etcField(where,st){var tags=cauEtcTags(st);return '<div style="margin-top:8px"><input class="field" data-etc="'+where+'" maxlength="40" placeholder="예: 손목, 팔꿈치, 발목" value="'+esc(st.cautionEtc||'')+'"><p class="small" id="etc-rec-'+where+'" style="margin-top:6px;color:'+(tags.length?'var(--info)':'var(--faint)')+'">'+etcMsg(st)+'</p></div>'}
 function etcMsg(st){var tags=cauEtcTags(st);return tags.length?'알아들은 부위: '+tags.join(', ')+' · 부담이 큰 운동을 빼고 추천해요':(st.cautionEtc?'목록에 없는 부위예요. 운동할 때 아픈 동작은 "다른 운동으로"로 바꿔주세요':'손목·팔꿈치·목·발목·고관절 같은 부위를 적어주세요')}
@@ -1645,12 +1647,15 @@ document.addEventListener('click',function(ev){
     else{S.paused=true;S.pauseAt=Date.now();try{speechSynthesis.cancel()}catch(e){}}
     render()
   }
-  else if(a==='done'){var cd=curSet();if(cd.phase){advance('')}else{S.askFeel=true;render()}}
+  else if(a==='done'){var cd=curSet();if(cd.phase){advance('')}else{var nx0=S.sets[S.cur+1],lastOf=cd.kind==='main'&&!cd.cardio&&!cd.stretch&&(!nx0||nx0.id!==cd.id);if(lastOf){S.askFeel=true;render()}else advance('')}}
   else if(a==='feel'){advance(t.dataset.v)}
   else if(a==='rest'){S.restEnd=Math.max(Date.now()+5000,S.restEnd+(+t.dataset.d)*1000);S.restTotal=Math.max(S.restTotal,restLeft());render()}
   else if(a==='skip'){enterSet()}
   else if(a==='finish'){S.paused=false;S.active=false;if(S.sets.some(function(s){return s.done})){S.result=finishSession();S.screen='done'}else S.screen='home';keepAwake(false);render()}
   else if(a==='home'){S.screen='home';S.tab='today';render()}
+  else if(a==='skipex'){var sx=curSet(),sid=sx.id,sn=sx.e.n,rs=S.screen==='rest';S.sets=S.sets.filter(function(q){return q.done||q.id!==sid});closeSheet();
+    if(S.cur>=S.sets.length){S.result=finishSession();S.screen='done';keepAwake(false);say('오늘 운동 끝. 수고했어요');render();toast(sn+' 건너뛰었어요');return}
+    S.said3=false;if(rs){render()}else{S.active=false;S.askFeel=false;enterSet()}toast(sn+' 건너뛰었어요')}
   else if(a==='talt'){openSheet(sheetPick('today',null))}
   else if(a==='exinfo'){openSheet(sheetEx(t.dataset.id))}
   else if(a==='warm'){openSheet(sheetWarm())}
@@ -1762,6 +1767,7 @@ document.addEventListener('input',function(ev){var el=ev.target;
   if(el.dataset&&el.dataset.rmemo){var rg=el.dataset.rmemo,rv=el.value.trim().slice(0,80);if(rv)D.memos[rg]=rv;else delete D.memos[rg];save();return}
   if(el.dataset&&el.dataset.pname){S.np.name=el.value;S.np.touched=true;var pb=document.getElementById('npsave');if(pb)pb.disabled=!(S.np.gym&&S.np.name.trim());return}
   if(!el.dataset||!el.dataset.etc)return;var st=el.dataset.etc==='od'?S.od.settings:S.draft;st.cautionEtc=el.value;var m=document.getElementById('etc-rec-'+el.dataset.etc);if(m){m.textContent=etcMsg(st);m.style.color=cauEtcTags(st).length?'var(--info)':'var(--faint)'}});
+document.addEventListener('contextmenu',function(ev){var tg=ev.target&&ev.target.tagName;if(tg!=='INPUT'&&tg!=='TEXTAREA')ev.preventDefault()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&layer.innerHTML)closeSheet()});
 window.__gcBusy=function(){return S.screen==='work'||S.screen==='rest'};
 render();
