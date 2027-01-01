@@ -78,7 +78,7 @@ h3{font-size:15px;margin:0;font-weight:600}
 .day.today{background:var(--surface-2)} .day.today .m{background:var(--accent)} .day.done .m{background:var(--good)} .day.plan .m{background:var(--faint)}
 
 /* 인체도 */
-.bodies{position:relative;min-height:90px;overflow:hidden}
+.bodies{position:relative;min-height:0;overflow:hidden}
 .bodies svg{position:absolute;top:0;left:0;width:50%;height:100%;display:block}.bodies svg+svg{left:50%}
 .legend{display:flex;gap:12px;justify-content:center;font-size:12px;color:var(--muted)}
 .dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:4px;vertical-align:-1px}
@@ -469,7 +469,8 @@ function delCustom(gid){
   if(used)g.gone=true;else{D.extraGear=D.extraGear.filter(function(x){return x.id!==gid});delete D.weights[xid]}
   regCustom();
 }
-var VER='0.8.8';
+var AKEY='gymcoach-active';
+var VER='0.8.9';
 var KEY='gymcoach-v1',RECK=['가슴','어깨','팔','코어','하체 앞','등','엉덩이','햄스트링'];
 function blank(){return {v:1,onboarded:false,settings:{freq:3,goal:'근력',caution:[],minutes:45},exp:'처음',gearOn:GEAR.map(function(g){return g.id}),prog:null,memos:{},extraGear:[],history:[],weights:{},nextDay:0,places:[{id:'p1',name:'내 헬스장'}],placeId:'p1',chinSplit:1,body:{h:null,log:[]}}}
 function load(){try{var t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
@@ -1008,7 +1009,7 @@ function vOnb(){
     h+='<h1>일주일에 몇 번, 한 번에 얼마나?</h1><div><h3 style="margin-bottom:8px">주 몇 회</h3>'+freqSeg('ofreq',st.freq)+'</div>';
     h+='<div><h3 style="margin-bottom:8px">한 번에</h3><div class="seg">'+[30,45,60].map(function(v){return '<button data-act="omin" data-v="'+v+'" aria-pressed="'+(st.minutes===v)+'">'+v+'분</button>'}).join('')+'</div></div><p class="small muted">초보자에게는 주 3회, 45분을 추천해요.</p>'+next();
   }else if(n===3){
-    h+='<h1>헬스는 얼마나 해봤나요?</h1><div class="menu">'+[['처음','처음이에요','첫 6번은 2세트씩, 가볍게 시작해요'],['조금','조금 해봤어요','3개월 이내'],['꾸준히','꾸준히 했어요','3개월 이상']].map(function(x){return '<button class="mrow" data-act="oexp" data-v="'+x[0]+'" style="'+(o.exp===x[0]?'outline:2px solid var(--accent)':'')+'"><span><span class="nm">'+x[1]+'</span><br><span class="meta">'+x[2]+'</span></span><span class="chev">'+(o.exp===x[0]?'✓':'')+'</span></button>'}).join('')+'</div>'+next();
+    h+='<h1>헬스는 얼마나 해봤나요?</h1><div class="menu">'+[['처음','처음이에요','첫 6번은 3세트씩, 가볍게 시작해요'],['조금','조금 해봤어요','3개월 이내'],['꾸준히','꾸준히 했어요','3개월 이상']].map(function(x){return '<button class="mrow" data-act="oexp" data-v="'+x[0]+'" style="'+(o.exp===x[0]?'outline:2px solid var(--accent)':'')+'"><span><span class="nm">'+x[1]+'</span><br><span class="meta">'+x[2]+'</span></span><span class="chev">'+(o.exp===x[0]?'✓':'')+'</span></button>'}).join('')+'</div>'+next();
   }else if(n===4){
     h+='<h1>아프거나 조심할 부위가 있나요?</h1><p class="small muted">고른 부위에 부담이 큰 운동은 빼고 추천해요. 여러 개 고를 수 있어요.</p><div class="chips big">'+CAUTIONS.concat(['기타']).map(function(c){var on=c==='기타'?!!st.etcOn:st.caution.indexOf(c)>=0;return '<button data-act="ocau" data-v="'+c+'" aria-pressed="'+on+'">'+c+'</button>'}).join('')+'<button data-act="ocau" data-v="없음" aria-pressed="'+(!st.caution.length&&!st.etcOn)+'">없어요</button></div>'+(st.etcOn?etcField('od',st):'')+'<p class="small faint">통증이 있으면 운동 전에 의사나 전문가와 먼저 상담하세요.</p>'+next();
   }else if(n===5){
@@ -1035,11 +1036,13 @@ function vHome(){
   var h='<div class="scene">';
   h+='<div><div class="eyebrow">주 '+D.settings.freq+'회 · '+D.settings.goal+' · '+(D.history.length+1)+'번째 운동'+(adapting()?' · 적응 기간':'')+(D.places.length>1?' · '+esc(curPlace().name):'')+'</div><div class="row between" style="align-items:baseline"><h1>'+dayLabel(now)+'</h1><span class="small faint" style="white-space:nowrap">v'+VER+'</span></div></div>';
   h+='<div class="week">'+['월','화','수','목','금','토','일'].map(function(d,i){var x=new Date(mon);x.setDate(mon.getDate()+i);var k=ymd(x),cls=doneDates[k]?'done':(k===tdy?'today':'');if(k===tdy&&doneDates[k])cls='today done';return '<button class="day '+cls+'" data-act="dayinfo" data-d="'+k+'" aria-label="'+(x.getMonth()+1)+'월 '+x.getDate()+'일 기록 보기"><span class="d">'+d+'</span><span class="n">'+x.getDate()+'</span><span class="m"></span></button>'}).join('')+'</div>';
+  var ac2=loadActive();
+  if(ac2){var dn=ac2.sets.filter(function(q){return q.done}).length,ago=Math.max(1,Math.round((Date.now()-ac2.at)/60000));h+='<div class="row" style="gap:8px"><button class="mrow" data-act="resume" style="padding:10px 14px;border:1px solid var(--accent);flex:1"><span class="small" style="white-space:nowrap"><b>이어서 하기</b> · '+dn+'/'+ac2.sets.length+'세트 · '+(ago<60?ago+'분':Math.round(ago/60)+'시간')+' 전</span><span class="chev">›</span></button><button class="pill" data-act="discard">버리기</button></div>'}
   var lb=lastBody(),bb=lb?bmiOf(lb.kg,D.body.h):null,bt;
   if(!lb)bt='몸무게·키를 기록해요 <span class="faint">· BMI도 알려드려요</span>';
   else if(lb.date===tdy)bt='오늘 <b class="num">'+fmtKg(lb.kg)+'kg</b>'+(bb?' · BMI '+bb.toFixed(1)+' <span style="color:'+bmiCol(bb)+'">'+bmiCat(bb)+'</span>':'');
   else bt='오늘 몸무게 기록하기 <span class="faint">· 지난 기록 '+fmtKg(lb.kg)+'kg ('+daysAgo(lb.date)+'일 전)</span>';
-  h+='<button class="mrow" data-act="body" style="padding:10px 14px"><span class="small">'+bt+'</span><span class="chev">›</span></button>';
+  if(!ac2)h+='<button class="mrow" data-act="body" style="padding:10px 14px"><span class="small">'+bt+'</span><span class="chev">›</span></button>';
   h+='<div class="card grow" style="display:flex;flex-direction:column;gap:8px"><div class="row between"><h2>오늘은 '+t.name+'</h2><span class="tag acc">'+act.length+'가지 · 약 '+minutes(p)+'분</span></div>';
   h+='<div class="bodies grow">'+bodyArt('front',{rec:true})+bodyArt('back',{rec:true})+'</div>';
   h+='<div class="legend"><span><i class="dot" style="background:var(--good)"></i>회복됨</span><span><i class="dot" style="background:var(--warn)"></i>조금 피곤</span><span><i class="dot" style="background:var(--bad)"></i>쉬어야 함</span></div>';
@@ -1112,8 +1115,22 @@ function vPreview(){
 }
 
 // ===== 장면: 운동 중 =====
+
+// ===== 운동 중 상태 저장 · 이어서 하기 =====
+function saveActive(){try{
+  var sets=S.sets.map(function(q){var o={};for(var k in q)if(k!=='e')o[k]=q[k];if(!LIB[q.id]||q.cardio||q.stretch)o.e=q.e;return o});
+  localStorage.setItem(AKEY,JSON.stringify({v:1,at:Date.now(),elapsed:Date.now()-S.start,cur:S.cur,screen:S.screen,restEnd:S.restEnd,restTotal:S.restTotal,pct:S.pct,planSec:S.planSec,wEdit:S.wEdit||{},time:S.time,sets:sets}))}catch(e){}}
+function loadActive(){try{var t=localStorage.getItem(AKEY);if(!t)return null;var o=JSON.parse(t);if(!o||o.v!==1||!Array.isArray(o.sets)||!o.sets.length||Date.now()-o.at>8*3600*1000){localStorage.removeItem(AKEY);return null}
+  for(var i=0;i<o.sets.length;i++){var q=o.sets[i];if(!q.e)q.e=LIB[q.id];if(!q.e){localStorage.removeItem(AKEY);return null}}
+  return o}catch(e){return null}}
+function clearActive(){try{localStorage.removeItem(AKEY)}catch(e){}}
+function resumeWorkout(){var o=loadActive();if(!o)return false;
+  S.sets=o.sets;S.cur=Math.min(o.cur,o.sets.length-1);S.start=Date.now()-(o.elapsed||0);S.pct=o.pct;S.planSec=o.planSec;S.wEdit=o.wEdit||{};S.time=o.time||S.time;
+  S.paused=false;S.active=false;S.askFeel=false;S.wToast={};S.setStart=Date.now();S.cnt=0;S.s10=false;S.send=false;S.said3=false;S.restDing=false;keepAwake(true);
+  if(o.screen==='rest'&&o.restEnd>Date.now()){S.restEnd=o.restEnd;S.restTotal=o.restTotal;S.screen='rest';render()}else enterSet();
+  return true}
 function startWorkout(){
-  var sets=[];
+  clearActive();var sets=[];
   if(strOn('start'))stretchSets('start').forEach(function(x){sets.push(x)});
   var ws=warmSel();if(ws)sets.push(cardioSet(ws));
   plan().forEach(function(x){if(!x.n)return;x.warm.forEach(function(w,j){sets.push({id:x.id,e:x.e,kind:'warm',no:j+1,w:w,reps:10})});for(var s=1;s<=x.n;s++)sets.push({id:x.id,e:x.e,kind:'main',no:s,w:x.w,reps:x.e.reps[1],first:x.first,hurt:x.hurt})});
@@ -1205,7 +1222,7 @@ function vRest(){
 }
 // ===== 완료: 기록 저장 + 다음 무게 =====
 function finishSession(){
-  var done=S.sets.filter(function(s){return s.done});if(!done.length)return null;
+  clearActive();var done=S.sets.filter(function(s){return s.done});if(!done.length)return null;
   var t=today(),res=[];
   groups().forEach(function(id){
     var ms=done.filter(function(s){return s.id===id&&s.kind==='main'});if(!ms.length)return;
@@ -1539,6 +1556,7 @@ function render(){
   if(keep.length){var els=app.querySelectorAll('.scroll');keep.forEach(function(st,i){if(els[i])els[i].scrollTop=st})}
   render.last=key;
   dock.hidden=full;
+  if(S.screen==='work'||S.screen==='rest')saveActive();
   fitDock();
   if(!full)dock.innerHTML='<nav class="tabs" aria-label="메뉴">'+tab('today','오늘',I.today)+tab('rec','기록',I.rec)+tab('me','내 정보',I.me)+'</nav><div class="ad" role="complementary" aria-label="광고"><b>AD</b>광고 자리 (테스트 버전) · 운동 중에는 나오지 않아요</div>';
 }
@@ -1615,7 +1633,7 @@ document.addEventListener('click',function(ev){
     var mode=t.dataset.mode,id=t.dataset.id,pi=t.dataset.i===''?null:+t.dataset.i;
     if(mode==='swap'){var it2=editItem(pi),old=LIB[it2.id].n;it2.id=id;save();closeSheet();render();toast(old+' → '+LIB[id].n)}
     else if(mode==='add'){D.prog[S.pday].items.push({id:id,sets:baseSets(D.settings),edited:true});save();closeSheet();render();toast(LIB[id].n+' 추가')}
-    else{var cs=curSet(),from=cs.id,ne=LIB[id];S.sets.forEach(function(s){if(s.id===from&&!s.done){s.id=id;s.e=ne;s.w=WSTART[id]||0;s.reps=ne.reps[1]}});closeSheet();render();toast('오늘만 '+ne.n+'(으)로 바꿨어요')}
+    else{var cs=curSet(),from=cs.id,ne=LIB[id];var pf=(S.pct>=100?1:S.pct===80?0.9:0.6),bw=baseW(id),nw=ne.step?(ne.assist?roundTo(bw*(2-pf),ne.step):roundTo(bw*pf,ne.step)):0;if(S.wEdit)delete S.wEdit[from];S.sets.forEach(function(s){if(s.id===from&&!s.done){s.id=id;s.e=ne;s.w=nw;s.reps=ne.reps[1];s.first=isFirst(id)&&!!ne.step}});closeSheet();render();toast('오늘만 '+ne.n+'(으)로 바꿨어요')}
   }
   else if(a==='preset'){D.prog=generate(D.settings);save();render();toast('자동 추천으로 되돌렸어요')}
   else if(a==='settings'){S.draft=JSON.parse(JSON.stringify(D.settings));openSheet(sheetSettings())}
@@ -1651,7 +1669,9 @@ document.addEventListener('click',function(ev){
   else if(a==='feel'){advance(t.dataset.v)}
   else if(a==='rest'){S.restEnd=Math.max(Date.now()+5000,S.restEnd+(+t.dataset.d)*1000);S.restTotal=Math.max(S.restTotal,restLeft());render()}
   else if(a==='skip'){enterSet()}
-  else if(a==='finish'){S.paused=false;S.active=false;if(S.sets.some(function(s){return s.done})){S.result=finishSession();S.screen='done'}else S.screen='home';keepAwake(false);render()}
+  else if(a==='resume'){if(!resumeWorkout()){toast('이어할 운동을 찾지 못했어요');render()}}
+  else if(a==='discard'){clearActive();render();toast('이어하기 기록을 지웠어요')}
+  else if(a==='finish'){clearActive();S.paused=false;S.active=false;if(S.sets.some(function(s){return s.done})){S.result=finishSession();S.screen='done'}else S.screen='home';keepAwake(false);render()}
   else if(a==='home'){S.screen='home';S.tab='today';render()}
   else if(a==='skipex'){var sx=curSet(),sid=sx.id,sn=sx.e.n,rs=S.screen==='rest';S.sets=S.sets.filter(function(q){return q.done||q.id!==sid});closeSheet();
     if(S.cur>=S.sets.length){S.result=finishSession();S.screen='done';keepAwake(false);say('오늘 운동 끝. 수고했어요');render();toast(sn+' 건너뛰었어요');return}
@@ -1736,7 +1756,7 @@ document.addEventListener('click',function(ev){
   else if(a==='reonb'){closeSheet();S.od={settings:JSON.parse(JSON.stringify(D.settings)),exp:D.exp,gearOn:D.gearOn.slice()};S.onb=1;S.screen='onb';render()}
   else if(a==='reset'){S.confirmReset=true;openSheet(sheetData())}
   else if(a==='resetno'){S.confirmReset=false;openSheet(sheetData())}
-  else if(a==='resetyes'){try{localStorage.removeItem(KEY)}catch(e){}D=blank();regCustom();D.prog=generate(D.settings);closeSheet();S.od={settings:JSON.parse(JSON.stringify(D.settings)),exp:D.exp,gearOn:D.gearOn.slice()};S.onb=0;S.screen='onb';render();toast('모든 기록을 지웠어요')}
+  else if(a==='resetyes'){try{localStorage.removeItem(KEY)}catch(e){}D=blank();ensureData();regCustom();D.prog=generate(D.settings);try{localStorage.removeItem(AKEY)}catch(e){}closeSheet();S.od={settings:JSON.parse(JSON.stringify(D.settings)),exp:D.exp,gearOn:D.gearOn.slice()};S.onb=0;S.screen='onb';render();toast('모든 기록을 지웠어요')}
   else if(a==='recex'){S.recEx=t.dataset.k;render()}
   else if(a==='gtoggle'){var gg=t.dataset.g,gi=D.gearOn.indexOf(gg);if(gi>=0)D.gearOn.splice(gi,1);else D.gearOn.push(gg);var rf2=refreshProg();save();closeSheet();var gl0=document.querySelector('.glist'),gst=gl0?gl0.scrollTop:0;render();var gl1=document.querySelector('.glist');if(gl1)gl1.scrollTop=gst;toast(rf2?'바꿨어요 · 프로그램에 반영했어요':'바꿨어요 · 직접 고친 프로그램은 그대로예요. "추천 기준 바꾸기"에서 새로 추천받으면 반영돼요')}
   else if(a==='close'){closeSheet()}
